@@ -24,7 +24,9 @@ export const ANTIGRAVITY_HOST_ACP_MINIMUM_VERSION = '1.5.2'
 const AGY_HOME_FOLDER = '.gemini'
 /** Approves tools, not plans; the check launches with it, so a build without it stays managed. */
 export const AGY_SKIP_PERMISSIONS_FLAG = '--dangerously-skip-permissions'
-const PROBE_TIMEOUT_MS = 5_000
+// Why (Shark): listing a long history took agy 3.8–5.4 s on a busy Mac; a miss here offers a
+// 113 MB download in place of the agy already installed, so the check waits well past that.
+const PROBE_TIMEOUT_MS = 20_000
 const RECHECK_MS = 5 * 60_000
 
 export function isCompatibleAntigravityHostAcp(initialized: InitializeResponse): boolean {

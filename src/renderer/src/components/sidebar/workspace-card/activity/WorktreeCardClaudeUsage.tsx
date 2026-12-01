@@ -5,6 +5,11 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { RateLimitWindow } from '../../../../../../shared/rate-limit-types'
 import { clampUsedPercent } from '../../../../../../shared/usage-percentage-display'
 import { validResetAt } from '../../../status-bar/usage/usage-reset-caption'
+import {
+  sidebarUsageSections,
+  type SidebarUsageRow,
+  type SidebarUsageSection
+} from '../../../../../../shared/sidebar-usage-sections'
 
 const DAY_MS = 24 * 60 * 60_000
 
@@ -65,30 +70,61 @@ function UsageRow({
   )
 }
 
-/** The Claude plan's windows above a card's agent list, so a split-up task shows how much is left. */
+const SECTION_TITLES: Record<SidebarUsageSection['provider'], string> = {
+  claude: 'Claude',
+  gemini: 'Gemini',
+  gpt: 'GPT'
+}
+
+function rowLabel(row: SidebarUsageRow, t: ReturnType<typeof useTranslate>): string {
+  if (row.kind === 'pool') {
+    return row.label ?? ''
+  }
+  const plain =
+    row.kind === 'session'
+      ? t('sidebar.claudeUsage.session', 'Session (5hr)')
+      : row.kind === 'weekly'
+        ? t('sidebar.claudeUsage.weekly', 'Weekly (7 day)')
+        : t('sidebar.claudeUsage.fable', 'Fable limit')
+  return row.label ? `${row.label} · ${plain}` : plain
+}
+
+/** Claude, Gemini and GPT usage, each under its own name, at the top of the left sidebar. */
 export const WorktreeCardClaudeUsage = React.memo(function WorktreeCardClaudeUsage() {
   const t = useTranslate()
   const claude = useAppStore((s) => s.rateLimits?.claude ?? null)
+  const codex = useAppStore((s) => s.rateLimits?.codex ?? null)
+  const gemini = useAppStore((s) => s.rateLimits?.gemini ?? null)
+  const antigravity = useAppStore((s) => s.rateLimits?.antigravity ?? null)
   const now = useNow(30_000)
-  const rows = [
-    { id: 'session', label: t('sidebar.claudeUsage.session', 'Session (5hr)'), w: claude?.session },
-    { id: 'weekly', label: t('sidebar.claudeUsage.weekly', 'Weekly (7 day)'), w: claude?.weekly },
-    { id: 'fable', label: t('sidebar.claudeUsage.fable', 'Fable limit'), w: claude?.fableWeekly }
-  ].filter((row): row is { id: string; label: string; w: RateLimitWindow } => row.w != null)
-  if (rows.length === 0) {
+  const sections = sidebarUsageSections({ claude, codex, gemini, antigravity })
+  if (sections.length === 0) {
     return null
   }
   return (
     <section
       data-worktree-claude-usage
       aria-label={t('sidebar.claudeUsage.title', 'Usage')}
-      className="mb-1 space-y-2 px-2 pt-1 pb-1.5"
+      className="shrink-0 space-y-3 px-4 pt-3 pb-2"
     >
       <div className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
         {t('sidebar.claudeUsage.title', 'Usage')}
       </div>
-      {rows.map((row) => (
-        <UsageRow key={row.id} label={row.label} window={row.w} now={now} />
+      {sections.map((section) => (
+        <div key={section.provider} data-usage-provider={section.provider} className="space-y-2">
+          <div className="text-[12px] font-semibold text-foreground">
+            {SECTION_TITLES[section.provider]}
+          </div>
+          {section.rows.length === 0 ? (
+            <div className="text-[11px] text-muted-foreground">
+              {t('sidebar.claudeUsage.noData', 'No usage yet')}
+            </div>
+          ) : (
+            section.rows.map((row) => (
+              <UsageRow key={row.id} label={rowLabel(row, t)} window={row.window} now={now} />
+            ))
+          )}
+        </div>
       ))}
     </section>
   )

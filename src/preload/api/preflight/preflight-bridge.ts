@@ -51,6 +51,8 @@ export const preflightApi = {
   ): Promise<RefreshAgentsResult> => ipcRenderer.invoke('preflight:refreshAgents', args),
   detectRemoteAgents: (args: { connectionId: string }): Promise<string[]> =>
     ipcRenderer.invoke('preflight:detectRemoteAgents', args),
+  antigravityModels: (): Promise<{ id: string; label: string }[]> =>
+    ipcRenderer.invoke('preflight:antigravityModels'),
   detectRemoteWindowsTerminalCapabilities: (args: {
     connectionId: string
   }): Promise<{

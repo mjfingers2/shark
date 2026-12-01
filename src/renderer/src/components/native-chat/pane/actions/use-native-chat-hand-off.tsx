@@ -1,7 +1,13 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { withTimeout } from '../../../../../../shared/promise-timeout-fallback'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  NativeChatModelSwitchContext,
+  type NativeChatModelSwitch
+} from '../../session/options/controls/native-chat-model-switch-context'
+
+type ModelSwitchTarget = { agent: 'antigravity'; model: string }
 import type { ReactNode } from 'react'
 import { useAppStore } from '@/store/index'
 import { structuredChatTabById } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
@@ -28,6 +34,8 @@ export type NativeChatHandOff = {
   open: () => void
   /** Shark: continues in a new session of the same agent with a focused summary, without the dialog. */
   startAutomatically: () => void
+  /** Shark: wraps the pane so its model menu can continue the chat in another agent's model. */
+  provide: (node: ReactNode) => ReactNode
   /** Drops a pending or open hand-off, e.g. when the conversation it describes moves on. */
   reset: () => void
   dialog: ReactNode
@@ -36,8 +44,6 @@ export type NativeChatHandOff = {
 export function useNativeChatHandOff({
   pane,
   directory,
-  messages,
-  epoch,
   turn,
   focusComposer
 }: {
@@ -46,16 +52,17 @@ export function useNativeChatHandOff({
     'tabId' | 'groupId' | 'sessionId' | 'target' | 'agent' | 'isVisible'
   >
   directory: NativeChatFileLinkContext | null
-  messages: readonly NativeChatMessage[]
-  epoch: string | null
-  /** Shark: the turn's state, so a long conversation continues in a new session on its own. */
+  /** The conversation and its turn state; Shark continues a long one in a new session on its own. */
   turn: {
+    messages: readonly NativeChatMessage[]
+    epoch: string | null
     isWorking: boolean
     contextUsage?: { percentage: number } | null
     prompts: readonly unknown[]
   }
   focusComposer: () => void
 }): NativeChatHandOff {
+  const { messages, epoch } = turn
   const intentKey = JSON.stringify([
     executionHostIdForStructuredTarget(pane.target),
     pane.sessionId,
@@ -99,7 +106,7 @@ export function useNativeChatHandOff({
       (pane.target.kind === 'environment' ? pane.target.environmentId : null)
   )
   const prepare = useCallback(
-    async (mode: 'dialog' | 'auto'): Promise<void> => {
+    async (mode: 'dialog' | 'auto' | { switchTo: ModelSwitchTarget }): Promise<void> => {
       if (!available || !directory || !epoch || !isTuiAgent(pane.agent)) {
         return
       }
@@ -113,6 +120,38 @@ export function useNativeChatHandOff({
       }
       active.current = current
       setAttempt(current)
+      const switchTo = typeof mode === 'object' ? mode.switchTo : null
+      const ownAgent = pane.agent
+      // Shark: a model from another agent continues there; an empty chat just opens it.
+      const launchElsewhere = (prompt: string): void => {
+        void launchAgentSessionContinuation({
+          agent: switchTo?.agent ?? ownAgent,
+          prompt,
+          worktreeId: directory.worktreeId,
+          groupId: pane.groupId,
+          initialCwd: directory.worktreePath,
+          launchSource: 'native_chat',
+          ...(switchTo ? { chatSessionOptions: { model: switchTo.model } } : {})
+        })
+          .then((opened) => {
+            // Shark: a model switch replaces this chat in place instead of adding a second tab.
+            if (opened && switchTo) {
+              useAppStore.getState().closeUnifiedTab(pane.tabId, {
+                preserveWorktreeSelection: true,
+                recordInteraction: false
+              })
+            }
+          })
+          .finally(() => {
+            if (active.current === current) {
+              retire()
+            }
+          })
+      }
+      if (switchTo && messages.length === 0) {
+        launchElsewhere('')
+        return
+      }
       const context = await withTimeout(
         (async () => {
           if (
@@ -155,20 +194,9 @@ export function useNativeChatHandOff({
           : buildAgentSessionHandoffContext(messages)
       }
       const focusedPrompt = buildAgentSessionContinuationPrompt(source, 'focused')
-      if (focusedPrompt && mode === 'auto') {
+      if (switchTo || (focusedPrompt && mode === 'auto')) {
         // Still held as this attempt while the launch runs, so a second trigger cannot start another.
-        void launchAgentSessionContinuation({
-          agent: pane.agent,
-          prompt: focusedPrompt,
-          worktreeId: directory.worktreeId,
-          groupId: pane.groupId,
-          initialCwd: directory.worktreePath,
-          launchSource: 'native_chat'
-        }).finally(() => {
-          if (active.current === current) {
-            retire()
-          }
-        })
+        launchElsewhere(focusedPrompt ?? '')
         return
       }
       if (focusedPrompt) {
@@ -207,6 +235,7 @@ export function useNativeChatHandOff({
       pane.agent,
       pane.groupId,
       pane.sessionId,
+      pane.tabId,
       pane.target,
       chatTab,
       conversationName,
@@ -219,11 +248,23 @@ export function useNativeChatHandOff({
   const startAutomatically = useCallback(() => {
     void prepare('auto')
   }, [prepare])
+  const modelSwitch = useMemo<NativeChatModelSwitch>(
+    () => ({
+      agent: pane.agent,
+      target: pane.target,
+      available,
+      switchTo: (agent, model) => void prepare({ switchTo: { agent, model } })
+    }),
+    [pane.agent, pane.target, available, prepare]
+  )
   const handOff: NativeChatHandOff = {
     available,
     preparing: currentAttempt?.phase === 'preparing',
     open,
     startAutomatically,
+    provide: (node) => (
+      <NativeChatModelSwitchContext value={modelSwitch}>{node}</NativeChatModelSwitchContext>
+    ),
     reset: retire,
     dialog: currentAttempt ? (
       <AgentSessionContinuationDialog

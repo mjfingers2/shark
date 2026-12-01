@@ -21,6 +21,7 @@ import { getPreflightWslTarget } from './preflight-runtime-target'
 import { runAsWslExecUserAct } from '../wsl/discovery/wsl-background-exec-gate'
 import { deferRefusedPreflight } from './preflight-wsl-refusal-retry'
 import { agentCommandOverrideDetectionOptions } from '../preflight/installed-agent-detection'
+import { listAntigravityModels, type AgyModel } from '../antigravity/antigravity-model-listing'
 
 type AgentDetectionRequest = PreflightRuntimeContext & { enabledOnly?: boolean }
 /** Set by a user act (window focus, a click, opening a picker): it may start its WSL distro. */
@@ -97,5 +98,10 @@ export function registerPreflightHandlers(store?: Pick<Store, 'getSettings'>): v
     async (_event, args: { connectionId: string }): Promise<RemoteWindowsTerminalCapabilities> => {
       return detectRemoteWindowsTerminalCapabilities(args)
     }
+  )
+
+  // Shark: the Gemini rows of a chat's model menu.
+  ipcMain.handle('preflight:antigravityModels', async (): Promise<AgyModel[]> =>
+    listAntigravityModels()
   )
 }

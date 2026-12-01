@@ -15,6 +15,7 @@ import { nativeChatSessionChoiceLabel } from '../../../../../../../shared/native
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import { NativeChatSessionOptionChoiceBody } from './NativeChatSessionOptionChoiceBody'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
+import { NativeChatGeminiModelGroup } from './NativeChatGeminiModelGroup'
 import { AgentPickerLegacyModelsToggle } from '../../../../agent/AgentPickerLegacyModelsToggle'
 import { useLegacyModelsExpanded } from '../../../../agent/use-legacy-models-expanded'
 
@@ -102,7 +103,9 @@ export function NativeChatModelCombobox({
       ) : null}
       <CommandList
         animateHeight
-        className="max-h-[min(233px,60vh)] h-[min(var(--cmdk-list-height),233px,60vh)]"
+        // Why (Shark): the user wants every model in one long list, not a short box that scrolls.
+        // It only scrolls when the window itself is shorter than the list.
+        className="max-h-[calc(var(--radix-popover-content-available-height,100vh)-56px)] h-[min(var(--cmdk-list-height),calc(var(--radix-popover-content-available-height,100vh)-56px))]"
         // cmdk rows override inherited aria-disabled, so announce pending writes on the list too.
         aria-busy={busy}
         // Keep focus in search; model changes can remove or disable the clicked option.
@@ -130,6 +133,7 @@ export function NativeChatModelCombobox({
             ]}
           </CommandGroup>
         </NativeChatSessionOptionWriteGroup>
+        <NativeChatGeminiModelGroup />
       </CommandList>
     </Command>
   )

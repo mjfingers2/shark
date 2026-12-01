@@ -18781,6 +18781,8 @@
         "sessionOptions": "세션 옵션",
         "chooseInAgentPicker": "에이전트 선택기에서 선택…",
         "searchModels": "모델 검색…",
+        "geminiModels": "Gemini",
+        "geminiSwitchDescription": "이 대화를 새 Gemini 채팅에서 이어서 해요",
         "noModelsMatch": "검색어와 일치하는 모델이 없습니다.",
         "toggleOption": "{{value0}} 전환",
         "pillAccessibleName": "{{value0}} {{value1}}",
@@ -20813,6 +20815,7 @@
       "session": "세션 (5시간)",
       "weekly": "주간 (7일)",
       "fable": "Fable 한도",
+      "noData": "아직 사용량 정보 없음",
       "resetsAt": "{{time}}에 초기화",
       "resetsOn": "{{day}} {{time}}에 초기화"
     },

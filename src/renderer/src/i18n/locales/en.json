@@ -282,6 +282,7 @@
       "session": "Session (5hr)",
       "weekly": "Weekly (7 day)",
       "fable": "Fable limit",
+      "noData": "No usage yet",
       "resetsAt": "Resets at {{time}}",
       "resetsOn": "Resets {{day}} at {{time}}"
     },
@@ -20801,6 +20802,8 @@
         "sessionOptions": "Session options",
         "chooseInAgentPicker": "Choose in agent picker…",
         "searchModels": "Search models…",
+        "geminiModels": "Gemini",
+        "geminiSwitchDescription": "Continues this chat in a new Gemini chat",
         "noModelsMatch": "No models match your search.",
         "toggleOption": "Toggle {{value0}}",
         "pillAccessibleName": "{{value0}} {{value1}}",

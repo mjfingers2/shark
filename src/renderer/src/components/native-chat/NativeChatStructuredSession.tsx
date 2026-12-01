@@ -168,8 +168,6 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const handOff = useNativeChatHandOff({
     pane: props,
     directory: fileLinkContext,
-    messages: controller.messages,
-    epoch: controller.epoch,
     turn: controller,
     focusComposer
   })
@@ -409,5 +407,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
       <LinkActionPopover request={linkActionRequest} onClose={closeLinkActions} />
     </div>
   )
-  return <NativeChatLinkClickContext value={onLinkClick}>{root}</NativeChatLinkClickContext>
+  return handOff.provide(
+    <NativeChatLinkClickContext value={onLinkClick}>{root}</NativeChatLinkClickContext>
+  )
 }

@@ -25,6 +25,7 @@ import { SeveredTerminalDaemonBanner } from './SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from './StalledTerminalDaemonBanner'
 import { StartupWorktreeRefreshStatus } from './StartupWorktreeRefreshStatus'
 import { WorktreeCardsUpdateNotice } from './WorktreeCardsUpdateNotice'
+import { WorktreeCardClaudeUsage } from './workspace-card/activity/WorktreeCardClaudeUsage'
 
 // Load the shared Activity badge/list pipeline after the sidebar shell.
 const SidebarAgentsList = lazyWithRetry(() => import('./SidebarAgentsList'))
@@ -182,6 +183,8 @@ function Sidebar({
         >
           {sidebarOpen && (
             <>
+              {/* Why (Shark): the plan's usage sits once at the very top, not inside each card. */}
+              <WorktreeCardClaudeUsage />
               <SidebarNav />
               <SidebarHeader
                 activityBadgeTarget={setAgentBadgeTarget}

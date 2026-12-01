@@ -67,6 +67,8 @@ export type PreflightApi = {
     }
   ) => Promise<RefreshAgentsResult>
   detectRemoteAgents: (args: { connectionId: string }) => Promise<string[]>
+  /** Shark: the signed-in account's models from this machine's `agy models`. Desktop only. */
+  antigravityModels?: () => Promise<{ id: string; label: string }[]>
   detectRemoteWindowsTerminalCapabilities: (args: { connectionId: string }) => Promise<{
     wslAvailable: boolean
     wslDistros: string[]

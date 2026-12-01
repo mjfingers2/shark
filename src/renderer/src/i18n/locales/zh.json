@@ -19044,6 +19044,8 @@
         "sessionOptions": "会话选项",
         "chooseInAgentPicker": "在代理选择器中选择…",
         "searchModels": "搜索模型…",
+        "geminiModels": "Gemini",
+        "geminiSwitchDescription": "在新的 Gemini 聊天中继续此对话",
         "noModelsMatch": "没有符合搜索条件的模型",
         "toggleOption": "切换{{value0}}",
         "pillAccessibleName": "{{value0}} {{value1}}",
