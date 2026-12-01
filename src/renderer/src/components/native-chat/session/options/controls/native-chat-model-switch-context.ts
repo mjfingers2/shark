@@ -9,7 +9,7 @@ export type NativeChatModelSwitch = {
   target: RuntimeClientTarget
   /** False while the chat cannot seed another session, e.g. a hidden pane or no workspace. */
   available: boolean
-  switchTo: (agent: 'antigravity', model: string) => void
+  switchTo: (agent: 'antigravity' | 'codex', model: string) => void
 }
 
 export const NativeChatModelSwitchContext = createContext<NativeChatModelSwitch | null>(null)

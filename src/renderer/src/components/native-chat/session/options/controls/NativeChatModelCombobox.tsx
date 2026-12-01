@@ -16,6 +16,7 @@ import { sayNativeChatSessionOptionTranslated as say } from './native-chat-sessi
 import { NativeChatSessionOptionChoiceBody } from './NativeChatSessionOptionChoiceBody'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
 import { NativeChatGeminiModelGroup } from './NativeChatGeminiModelGroup'
+import { NativeChatGptModelGroup } from './NativeChatGptModelGroup'
 import { AgentPickerLegacyModelsToggle } from '../../../../agent/AgentPickerLegacyModelsToggle'
 import { useLegacyModelsExpanded } from '../../../../agent/use-legacy-models-expanded'
 
@@ -134,6 +135,7 @@ export function NativeChatModelCombobox({
           </CommandGroup>
         </NativeChatSessionOptionWriteGroup>
         <NativeChatGeminiModelGroup />
+        <NativeChatGptModelGroup />
       </CommandList>
     </Command>
   )

@@ -7,7 +7,7 @@ import {
   type NativeChatModelSwitch
 } from '../../session/options/controls/native-chat-model-switch-context'
 
-type ModelSwitchTarget = { agent: 'antigravity'; model: string }
+type ModelSwitchTarget = { agent: 'antigravity' | 'codex'; model: string }
 import type { ReactNode } from 'react'
 import { useAppStore } from '@/store/index'
 import { structuredChatTabById } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'

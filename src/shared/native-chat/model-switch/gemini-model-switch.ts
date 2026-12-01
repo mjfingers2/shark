@@ -4,10 +4,11 @@
 /** The agent whose chat runs Gemini models on this host's own sign-in. */
 export const GEMINI_SWITCH_AGENT = 'antigravity'
 
-export type GeminiSwitchChoice = { id: string; label: string }
+/** `available` is false for a model the account does not list; agy refuses it ("Unknown model ID"). */
+export type GeminiSwitchChoice = { id: string; label: string; available: boolean }
 
-/** Offered after the account's own list, unless the account already listed them. */
-const ALWAYS_OFFERED_GEMINI: readonly GeminiSwitchChoice[] = [
+/** Shown after the account's own list; locked until the account lists them itself. */
+const ALWAYS_SHOWN_GEMINI: readonly { id: string; label: string }[] = [
   { id: 'gemini-4-carbon-high', label: 'Gemini 4 Carbon (High)' },
   { id: 'gemini-4-carbon-medium', label: 'Gemini 4 Carbon (Medium)' }
 ]
@@ -25,13 +26,19 @@ export function geminiSwitchChoices(
   }
   const seen = new Set<string>()
   const choices: GeminiSwitchChoice[] = []
-  // Shark: the user wants Carbon in the menu always, even when `agy models` leaves it out.
-  for (const { id, label } of [...(models ?? []), ...ALWAYS_OFFERED_GEMINI]) {
+  const add = (id: string, label: string, available: boolean): void => {
     if (!/^gemini-/i.test(id) || seen.has(id)) {
-      continue
+      return
     }
     seen.add(id)
-    choices.push({ id, label: label.trim() || id })
+    choices.push({ id, label: label.trim() || id, available })
+  }
+  for (const { id, label } of models ?? []) {
+    add(id, label, true)
+  }
+  // Shark: the user wants Carbon in the menu always, even when `agy models` leaves it out.
+  for (const { id, label } of ALWAYS_SHOWN_GEMINI) {
+    add(id, label, false)
   }
   return choices
 }

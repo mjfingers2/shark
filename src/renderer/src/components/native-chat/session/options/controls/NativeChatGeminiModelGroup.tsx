@@ -62,6 +62,10 @@ function GeminiModelChoices({
     'components.native-chat.composer.geminiSwitchDescription',
     'Continues this chat in a new Gemini chat'
   )
+  const lockedDescription = t(
+    'components.native-chat.composer.geminiNotOnAccount',
+    "Google doesn't offer this model on your account yet"
+  )
   return (
     <CommandGroup heading={t('components.native-chat.composer.geminiModels', 'Gemini')}>
       {choices.map((choice) => (
@@ -70,10 +74,13 @@ function GeminiModelChoices({
           value={`gemini:${choice.id}`}
           keywords={[choice.label, 'gemini']}
           selection="palette"
-          disabled={!modelSwitch.available}
+          disabled={!modelSwitch.available || !choice.available}
           onSelect={() => modelSwitch.switchTo(GEMINI_SWITCH_AGENT, choice.id)}
         >
-          <NativeChatSessionOptionChoiceBody label={choice.label} description={description} />
+          <NativeChatSessionOptionChoiceBody
+            label={choice.label}
+            description={choice.available ? description : lockedDescription}
+          />
         </CommandItem>
       ))}
     </CommandGroup>

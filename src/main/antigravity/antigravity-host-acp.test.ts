@@ -61,6 +61,7 @@ describe('antigravityHostAcpReady', () => {
     expect(await antigravityHostAcpReady(agy, env(), [])).toBe(true)
   })
 
+  // Reason for the 30 s timeout: the fake agy really waits 5.6 s, past the old 5 s limit under test.
   it('still accepts a host agy whose session list takes over five seconds', async () => {
     // Why (Shark): agy 1.5.9 took 3.8–5.4 s to list a long history while the Mac was busy, and the
     // old 5 s limit then offered a 113 MB download instead of the agy already installed.

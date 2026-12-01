@@ -2,7 +2,7 @@
 // Orca's own catalog has no listing for chats on the host's agy, so read the CLI the user signed in.
 
 import { runProcess } from '@orca/process-host'
-import { existsSync } from 'node:fs'
+import { access, constants } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -28,9 +28,18 @@ const LIST_TIMEOUT_MS = 30_000
 const CACHE_MS = 10 * 60_000
 let cached: { at: number; models: Promise<AgyModel[]> } | null = null
 
-function agyCommand(home: string): string | null {
+async function agyCommand(home: string): Promise<string | null> {
   const candidates = [join(home, '.local', 'bin', 'agy'), join(home, '.gemini', 'bin', 'agy')]
-  return candidates.find((path) => existsSync(path)) ?? null
+  for (const path of candidates) {
+    const found = await access(path, constants.X_OK).then(
+      () => true,
+      () => false
+    )
+    if (found) {
+      return path
+    }
+  }
+  return null
 }
 
 /** The signed-in account's models, or none when agy is missing, signed out or slow. */
@@ -38,20 +47,21 @@ export function listAntigravityModels(now = Date.now(), home = homedir()): Promi
   if (cached && now - cached.at < CACHE_MS) {
     return cached.models
   }
-  const command = agyCommand(home)
-  const models = command
-    ? runProcess({
-        program: command,
-        args: ['models'],
-        cwd: home,
-        timeoutMs: LIST_TIMEOUT_MS,
-        maxOutputBytes: 1024 * 1024
-      }).then(
-        (result) =>
-          result.timedOut || result.code !== 0 ? [] : parseAgyModelList(String(result.stdout)),
-        () => []
-      )
-    : Promise.resolve([])
+  const models = agyCommand(home).then((command) =>
+    command
+      ? runProcess({
+          program: command,
+          args: ['models'],
+          cwd: home,
+          timeoutMs: LIST_TIMEOUT_MS,
+          maxOutputBytes: 1024 * 1024
+        }).then(
+          (result) =>
+            result.timedOut || result.code !== 0 ? [] : parseAgyModelList(String(result.stdout)),
+          () => []
+        )
+      : []
+  )
   const entry = { at: now, models }
   cached = entry
   // An empty answer (signed out, offline) is asked again next time instead of kept.
