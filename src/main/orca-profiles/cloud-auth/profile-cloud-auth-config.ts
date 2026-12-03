@@ -22,8 +22,10 @@ export type OrcaCloudAuthConfig = {
 }
 
 const DEFAULT_SCOPE = 'openid profile email offline_access'
-const PRODUCTION_API_BASE_URL = 'https://login.onorca.dev'
-const PRODUCTION_CLIENT_ID = 'orca-desktop'
+// Shark: 계정은 Orca 대신 Shark 로그인 서버(site/shark-login)에서 만든다.
+// 그 서버는 Relay·커넥터 토큰을 주지 않으므로 그 두 기능은 Shark 계정으로는 안 된다.
+const PRODUCTION_API_BASE_URL = 'https://shark-login-app.vercel.app'
+const PRODUCTION_CLIENT_ID = 'shark-desktop'
 const PRODUCTION_RELAY_DIRECTOR_URL = 'https://relay.onorca.dev'
 
 // Packaged main omits NODE_ENV; use packaged status to gate development auth overrides.

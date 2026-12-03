@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0a1324" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content="Shark 계정으로 로그인하거나 새로 가입해요." />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <title>Shark 로그인</title>
+    <style>
+      :root {
+        --bg: #0a1324;
+        --panel: #0f1c33;
+        --raised: #16243d;
+        --border: rgba(148, 180, 230, 0.14);
+        --border-strong: rgba(148, 180, 230, 0.28);
+        --text: #eef3fb;
+        --text-2: #a9b8cf;
+        --muted: #7f93b2;
+        --accent: #3b82f6;
+        --accent-2: #22d3ee;
+        --danger: #f87171;
+        --ok: #34d399;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0; min-height: 100vh; min-height: 100dvh;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 32px 16px;
+        background:
+          radial-gradient(560px 320px at 50% 0%, rgba(59, 130, 246, 0.22), transparent 70%),
+          radial-gradient(420px 260px at 80% 100%, rgba(34, 211, 238, 0.08), transparent 70%),
+          var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+        line-height: 1.55; word-break: keep-all;
+      }
+      a { color: #8ab4f8; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      .card {
+        width: 100%; max-width: 400px;
+        background: rgba(15, 28, 51, 0.88); border: 1px solid var(--border-strong); border-radius: 20px;
+        padding: 32px 28px 28px;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45), 0 0 60px rgba(59, 130, 246, 0.08);
+      }
+      .logo { display: block; width: 56px; height: 56px; border-radius: 14px; margin: 0 auto 18px; box-shadow: 0 10px 30px rgba(59, 130, 246, 0.3); }
+      h1 { text-align: center; font-size: 22px; margin: 0 0 6px; letter-spacing: -0.01em; }
+      .lead { text-align: center; color: var(--text-2); font-size: 14.5px; margin: 0 0 24px; }
+      .app-note { display: flex; gap: 10px; align-items: center; background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.3); color: var(--text-2); font-size: 13.5px; border-radius: 12px; padding: 10px 12px; margin: 0 0 20px; }
+      .app-note b { color: var(--text); }
+      form { display: grid; gap: 12px; }
+      label { display: grid; gap: 6px; font-size: 13px; color: var(--text-2); font-weight: 600; }
+      input {
+        width: 100%; height: 44px; padding: 0 14px; border-radius: 11px;
+        border: 1px solid var(--border-strong); background: #0b1628; color: var(--text);
+        font: inherit; font-size: 15px; font-weight: 400; outline: none;
+      }
+      input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; height: 46px; border-radius: 12px; border: 1px solid transparent;
+        font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+      }
+      .btn-primary { background: linear-gradient(180deg, #4b8ef8, #2f6fe0); color: #fff; box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3); margin-top: 4px; }
+      .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+      .btn-ghost { background: var(--raised); border-color: var(--border-strong); color: var(--text); }
+      .switch { text-align: center; color: var(--muted); font-size: 14px; margin: 18px 0 0; }
+      .switch button { background: none; border: 0; color: #8ab4f8; font: inherit; font-weight: 600; cursor: pointer; padding: 0; }
+      .msg { font-size: 13.5px; border-radius: 10px; padding: 10px 12px; margin: 0; }
+      .msg.error { color: #fecaca; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); }
+      .msg.info { color: var(--text-2); background: var(--raised); border: 1px solid var(--border); }
+      .who { display: flex; align-items: center; gap: 12px; background: #0b1628; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 0 0 16px; }
+      .avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; flex: none; }
+      .who b { display: block; }
+      .who small { color: var(--muted); font-size: 13px; word-break: break-all; }
+      .stack { display: grid; gap: 10px; }
+      .done { text-align: center; }
+      .done .check { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: grid; place-items: center; background: rgba(52, 211, 153, 0.15); color: var(--ok); font-size: 28px; }
+      footer { margin-top: 22px; color: var(--muted); font-size: 12.5px; text-align: center; }
+      footer a { color: var(--text-2); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <img class="logo" src="/icon.png" alt="" />
+
+      <!-- 로그인 / 가입 -->
+      <section id="view-form">
+        <h1 id="form-title">Shark 에 로그인</h1>
+        <p class="lead" id="form-lead">Shark 계정으로 계속해요.</p>
+        <p class="app-note" data-app-only hidden>🦈 <span><b>Shark 앱</b>이 로그인을 요청했어요. 끝나면 앱으로 돌아가요.</span></p>
+        <form id="form" novalidate>
+          <label id="name-field" hidden>이름
+            <input id="name" name="name" autocomplete="nickname" maxlength="40" placeholder="앱에 보일 이름" />
+          </label>
+          <label>이메일
+            <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" />
+          </label>
+          <label>비밀번호
+            <input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="6글자 이상" />
+          </label>
+          <label id="password2-field" hidden>비밀번호 확인
+            <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="6" />
+          </label>
+          <p class="msg error" id="form-error" role="alert" hidden></p>
+          <button class="btn btn-primary" id="submit" type="submit">로그인</button>
+        </form>
+        <p class="switch" id="switch-row"><span id="switch-text">계정이 없나요?</span> <button type="button" id="switch">가입하기</button></p>
+      </section>
+
+      <!-- 로그인된 상태 -->
+      <section id="view-account" hidden>
+        <h1 id="account-title">로그인됨</h1>
+        <p class="lead" id="account-lead">이 계정으로 Shark 를 쓰고 있어요.</p>
+        <div class="who"><div class="avatar" id="avatar">S</div><div><b id="who-name"></b><small id="who-email"></small></div></div>
+        <p class="msg error" id="account-error" role="alert" hidden></p>
+        <div class="stack" data-app-only hidden>
+          <button class="btn btn-primary" id="continue" type="button">Shark 앱으로 계속</button>
+          <button class="btn btn-ghost" id="cancel" type="button">취소</button>
+        </div>
+        <div class="stack" data-site-only>
+          <a class="btn btn-primary" href="https://shark-main-app.vercel.app/#download" style="text-decoration: none">Shark 다운로드</a>
+        </div>
+        <p class="switch"><button type="button" id="sign-out">다른 계정으로 로그인</button></p>
+      </section>
+
+      <!-- 앱으로 돌려보내는 중 -->
+      <section id="view-done" class="done" hidden>
+        <div class="check">✓</div>
+        <h1 id="done-title">Shark 앱으로 돌아가요</h1>
+        <p class="lead" id="done-lead" style="margin-bottom: 0">잠시 뒤 이 탭에 결과가 떠요. 그다음 이 탭은 닫아도 돼요.</p>
+      </section>
+    </main>
+    <footer>
+      <a href="https://shark-main-app.vercel.app">Shark</a> · <a href="https://github.com/mjfingers2/shark">GitHub</a>
+    </footer>
+
+    <script>
+      // ─── 설정 ──────────────────────────────────────────────
+      // 게임 런처와 같은 Supabase 프로젝트. 브라우저에 나가도 되는 공개(publishable) 키.
+      const SUPABASE_URL = 'https://laqgdkuljtterfgvedup.supabase.co';
+      const SUPABASE_KEY = 'sb_publishable_UIVOvIEtr_-aZDNEoWTkiQ_kgjX-m6B';
+      const STORE_KEY = 'shark-login-session';
+      const LOOPBACK_CALLBACK = /^http:\/\/127\.0\.0\.1:\d{1,5}\/auth\/callback$/;
+
+      // ─── 앱이 보낸 요청인지 ────────────────────────────────────
+      const query = new URLSearchParams(location.search);
+      const appRequest = query.get('client_id') ? {
+        clientId: query.get('client_id') || '',
+        redirectUri: query.get('redirect_uri') || '',
+        state: query.get('state') || '',
+        nonce: query.get('nonce') || '',
+        codeChallenge: query.get('code_challenge') || '',
+        codeChallengeMethod: query.get('code_challenge_method') || ''
+      } : null;
+      const isAppRequest = Boolean(appRequest);
+      document.querySelectorAll('[data-app-only]').forEach((el) => (el.hidden = !isAppRequest));
+      document.querySelectorAll('[data-site-only]').forEach((el) => (el.hidden = isAppRequest));
+
+      const $ = (id) => document.getElementById(id);
+      let mode = 'signin';
+
+      // ─── 저장된 로그인 (이 브라우저에만) ─────────────────────────
+      function loadSession() {
+        try { return JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch { return null; }
+      }
+      function saveSession(session) {
+        try { session ? localStorage.setItem(STORE_KEY, JSON.stringify(session)) : localStorage.removeItem(STORE_KEY); } catch {}
+      }
+
+      // ─── Supabase ──────────────────────────────────────────
+      async function supabase(path, body) {
+        const response = await fetch(SUPABASE_URL + '/auth/v1/' + path, {
+          method: 'POST',
+          headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await response.json().catch(() => ({}));
+        return { ok: response.ok, data };
+      }
+
+      function toSession(data) {
+        if (!data || !data.access_token || !data.user) return null;
+        return {
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token,
+          expiresAt: Date.now() + (Number(data.expires_in) || 3600) * 1000,
+          email: data.user.email,
+          name: (data.user.user_metadata && data.user.user_metadata.shark_name) || String(data.user.email || '').split('@')[0]
+        };
+      }
+
+      async function freshSession() {
+        const session = loadSession();
+        if (!session) return null;
+        if (session.expiresAt - Date.now() > 60 * 1000) return session;
+        const { ok, data } = await supabase('token?grant_type=refresh_token', { refresh_token: session.refreshToken });
+        const next = ok ? toSession(data) : null;
+        saveSession(next);
+        return next;
+      }
+
+      function explain(data) {
+        const code = data && (data.error_code || data.error);
+        const text = String((data && (data.msg || data.error_description || data.message)) || '');
+        if (code === 'invalid_credentials' || /invalid login/i.test(text)) return '이메일이나 비밀번호가 틀렸어요.';
+        if (code === 'user_already_exists' || /already registered/i.test(text)) return '이미 가입한 이메일이에요. 로그인해 주세요.';
+        if (code === 'weak_password' || /password/i.test(text)) return '비밀번호가 너무 약해요. 6글자 이상으로 해 주세요.';
+        if (code === 'email_address_invalid' || /email/i.test(text)) return '이메일 주소를 다시 확인해 주세요.';
+        if (code === 'over_request_rate_limit' || /rate limit/i.test(text)) return '너무 자주 시도했어요. 잠시 뒤에 다시 해 주세요.';
+        return '잘 안 됐어요. 잠시 뒤에 다시 해 주세요.';
+      }
+
+      // ─── 화면 바꾸기 ────────────────────────────────────────
+      function show(view) {
+        for (const name of ['form', 'account', 'done']) $('view-' + name).hidden = name !== view;
+      }
+
+      function setMode(next) {
+        mode = next;
+        const isSignUp = mode === 'signup';
+        $('form-title').textContent = isSignUp ? 'Shark 계정 만들기' : 'Shark 에 로그인';
+        $('form-lead').textContent = isSignUp ? '이메일과 비밀번호만 있으면 돼요.' : 'Shark 계정으로 계속해요.';
+        $('name-field').hidden = !isSignUp;
+        $('password2-field').hidden = !isSignUp;
+        $('password').autocomplete = isSignUp ? 'new-password' : 'current-password';
+        $('submit').textContent = isSignUp ? '가입하기' : '로그인';
+        $('switch-text').textContent = isSignUp ? '이미 계정이 있나요?' : '계정이 없나요?';
+        $('switch').textContent = isSignUp ? '로그인' : '가입하기';
+        $('form-error').hidden = true;
+      }
+
+      function showError(id, text) {
+        $(id).textContent = text;
+        $(id).className = 'msg error';
+        $(id).hidden = false;
+      }
+
+      function showAccount(session) {
+        $('who-name').textContent = session.name;
+        $('who-email').textContent = session.email;
+        $('avatar').textContent = (session.name || 'S').trim().charAt(0).toUpperCase();
+        $('account-title').textContent = isAppRequest ? 'Shark 앱에 로그인할까요?' : '로그인됨';
+        $('account-lead').textContent = isAppRequest ? '이 계정으로 Shark 앱에 로그인해요.' : '이 계정으로 Shark 를 쓰고 있어요.';
+        $('account-error').hidden = true;
+        show('account');
+      }
+
+      // ─── 앱으로 돌려보내기 ────────────────────────────────────
+      async function continueToApp() {
+        $('continue').disabled = true;
+        const session = await freshSession();
+        if (!session) { setMode('signin'); show('form'); return; }
+        try {
+          const response = await fetch('/api/issue-code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ supabaseAccessToken: session.accessToken, params: appRequest })
+          });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || !data.redirectTo) {
+            if (response.status === 401) { saveSession(null); setMode('signin'); show('form'); showError('form-error', '로그인이 풀렸어요. 다시 로그인해 주세요.'); return; }
+            showError('account-error', data.error === 'invalid_redirect_uri' || data.error === 'unknown_client'
+              ? '이 로그인 요청은 Shark 앱에서 온 게 아니에요. 앱에서 다시 "Sign in" 을 눌러 주세요.'
+              : '앱으로 돌아가지 못했어요. 앱에서 다시 "Sign in" 을 눌러 주세요.');
+            return;
+          }
+          show('done');
+          location.replace(data.redirectTo);
+        } catch {
+          showError('account-error', '인터넷 연결을 확인하고 다시 해 주세요.');
+        } finally {
+          $('continue').disabled = false;
+        }
+      }
+
+      function cancelToApp() {
+        if (appRequest && LOOPBACK_CALLBACK.test(appRequest.redirectUri)) {
+          const target = new URL(appRequest.redirectUri);
+          target.searchParams.set('error', 'access_denied');
+          target.searchParams.set('state', appRequest.state);
+          $('done-title').textContent = '로그인을 취소했어요';
+          show('done');
+          location.replace(target.toString());
+        }
+      }
+
+      // ─── 이벤트 ────────────────────────────────────────────
+      $('switch').addEventListener('click', () => setMode(mode === 'signin' ? 'signup' : 'signin'));
+      $('continue').addEventListener('click', continueToApp);
+      $('cancel').addEventListener('click', cancelToApp);
+      $('sign-out').addEventListener('click', () => { saveSession(null); setMode('signin'); show('form'); });
+
+      $('form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const email = $('email').value.trim();
+        const password = $('password').value;
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError('form-error', '이메일 주소를 다시 확인해 주세요.');
+        if (password.length < 6) return showError('form-error', '비밀번호는 6글자 이상이에요.');
+        if (mode === 'signup' && password !== $('password2').value) return showError('form-error', '비밀번호 두 개가 달라요.');
+
+        $('submit').disabled = true;
+        $('form-error').hidden = true;
+        try {
+          let result;
+          if (mode === 'signup') {
+            const name = $('name').value.trim() || email.split('@')[0];
+            result = await supabase('signup', { email, password, data: { shark_name: name } });
+            if (result.ok && !result.data.access_token) {
+              // 이메일 확인이 켜져 있으면 가입만 되고 로그인 표는 안 나온다.
+              setMode('signin');
+              $('form-error').textContent = '가입됐어요! 메일함에서 확인 링크를 누른 뒤 로그인해 주세요.';
+              $('form-error').className = 'msg info';
+              $('form-error').hidden = false;
+              return;
+            }
+          } else {
+            result = await supabase('token?grant_type=password', { email, password });
+          }
+          const session = result.ok ? toSession(result.data) : null;
+          if (!session) return showError('form-error', explain(result.data));
+          saveSession(session);
+          $('password').value = '';
+          $('password2').value = '';
+          if (isAppRequest) { showAccount(session); await continueToApp(); } else { showAccount(session); }
+        } catch {
+          showError('form-error', '인터넷 연결을 확인하고 다시 해 주세요.');
+        } finally {
+          $('submit').disabled = false;
+        }
+      });
+
+      // ─── 시작 ──────────────────────────────────────────────
+      (async () => {
+        setMode('signin');
+        const session = await freshSession().catch(() => null);
+        if (session) showAccount(session); else show('form');
+      })();
+    </script>
+  </body>
+</html>
