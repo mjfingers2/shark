@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, PanResponder, Platform } from 'react-native'
 import { useGlobalSearchParams, usePathname } from 'expo-router'
-import { colors } from '../../src/theme/mobile-theme'
+import { colors, radii } from '../../src/theme/mobile-theme'
 import { themedStyleSheet } from '../../src/theme/themed-styles'
 import { useMobileColorScheme } from '../../src/theme/use-mobile-color-scheme'
 import { useResponsiveLayout } from '../../src/layout/responsive-layout'
 import { useFoldSplit } from '../../src/layout/use-fold-split'
 import {
   HOST_SIDEBAR_DEFAULT_WIDTH,
-  HOST_SIDEBAR_MAX_WIDTH,
   HOST_SIDEBAR_MIN_WIDTH,
   loadHostSidebarWidth,
   saveHostSidebarWidth
@@ -17,6 +16,7 @@ import { HostProtocolGate } from '../../src/components/host-connection/HostProto
 import { HostScreen } from '../../src/host-screen/HostScreen'
 import { HostStack } from '../../src/navigation/host-stack'
 import { HostSidebarRevealContext } from '../../src/layout/host-sidebar-reveal'
+import { clampSidebarToWindow, FLOATING_SIDEBAR_GAP } from '../../src/layout/host-sidebar-geometry'
 import { HostAreaServingContext } from '../../src/mobile-web-shell/host-gates/host-area-serving'
 import { usePageOwnsHostArea } from '../../src/mobile-web-shell/routing/page-owns-host-area'
 import { isOverlayPageRoute } from '../../src/new-workspace/overlay-page-route'
@@ -26,15 +26,6 @@ import { MobileDictationPillLayer } from '../../src/dictation/MobileDictationPil
 // Keep at least this much room for the detail pane when resizing the sidebar.
 const MIN_DETAIL_WIDTH = 320
 const RESIZE_EDGE_WIDTH = 24
-
-// Clamp restored sidebar width to current window so a smaller device retains usable detail space.
-function clampSidebarToWindow(width: number, windowWidth: number): number {
-  const hardMax = Math.max(
-    HOST_SIDEBAR_MIN_WIDTH,
-    Math.min(HOST_SIDEBAR_MAX_WIDTH, windowWidth - MIN_DETAIL_WIDTH)
-  )
-  return Math.min(hardMax, Math.max(HOST_SIDEBAR_MIN_WIDTH, Math.round(width)))
-}
 
 export default function HostGroupLayout() {
   useMobileColorScheme()
@@ -127,12 +118,20 @@ export default function HostGroupLayout() {
       <MobileDictationHostProvider>
         <View style={[styles.row, overlayRoute && styles.transparent]}>
           {showSidebar && (sidebarOpen || foldSidebarWidth !== null) ? (
-            <View style={[styles.sidebar, { width: foldSidebarWidth ?? sidebarWidth }]}>
-              <HostScreen
-                embedded
-                hostId={hostId}
-                onHideSidebar={canCollapseSidebar ? hideSidebar : undefined}
-              />
+            // The slot keeps the fold's split; the card floats inside it, clear of every edge.
+            <View
+              style={[
+                styles.sidebarSlot,
+                { width: foldSidebarWidth ?? sidebarWidth + 2 * FLOATING_SIDEBAR_GAP }
+              ]}
+            >
+              <View style={styles.sidebarCard}>
+                <HostScreen
+                  embedded
+                  hostId={hostId}
+                  onHideSidebar={canCollapseSidebar ? hideSidebar : undefined}
+                />
+              </View>
               {/* Edge drag handle captures Android gestures above the list. */}
               {foldSidebarWidth === null ? (
                 <View style={styles.resizeHandle} {...resizer.panHandlers} />
@@ -167,9 +166,21 @@ const styles = themedStyleSheet(() => ({
   transparent: {
     backgroundColor: 'transparent'
   },
-  sidebar: {
-    borderRightWidth: 1,
-    borderRightColor: colors.borderSubtle
+  sidebarSlot: {
+    padding: FLOATING_SIDEBAR_GAP
+  },
+  sidebarCard: {
+    flex: 1,
+    overflow: 'hidden',
+    borderRadius: radii.surface,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    backgroundColor: colors.bgBase,
+    shadowColor: '#000',
+    shadowOpacity: 0.3,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 6
   },
   // Elevated edge strip must sit above list to own Android drags.
   resizeHandle: {
