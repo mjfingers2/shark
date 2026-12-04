@@ -50,6 +50,13 @@ const NON_UNIT_TEST_RUNNERS = [
     mirrors: ["include: ['src/**/*.test.ts']"]
   })),
   {
+    // Shark: 로그인 서버는 자기 폴더에서 npm test (vitest run) 로 돈다.
+    name: 'shark login site',
+    include: ['site/shark-login/api/**/*.test.ts'],
+    sources: ['site/shark-login/package.json'],
+    mirrors: ['"test": "vitest run"']
+  },
+  {
     name: 'cloud relay-edge',
     include: ['cloud/apps/relay-edge/test/**/*.test.ts'],
     sources: ['cloud/apps/relay-edge/vitest.config.ts'],

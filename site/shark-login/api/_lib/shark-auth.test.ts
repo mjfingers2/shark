@@ -33,7 +33,7 @@ function makeParams(overrides: Partial<AuthorizeParams> = {}): AuthorizeParams {
 
 async function signIn(deps = makeDeps()) {
   const issued = await issueCode('good-supabase-token', makeParams(), deps)
-  if (issued.status !== 200) throw new Error('issueCode failed')
+  if (issued.status !== 200) {throw new Error('issueCode failed')}
   const code = new URL(issued.redirectTo).searchParams.get('code')!
   return handleDesktopAuth(
     'session',
@@ -47,7 +47,7 @@ describe('issueCode', () => {
   it('sends the browser back to the app with code and state', async () => {
     const issued = await issueCode('good-supabase-token', makeParams(), makeDeps())
     expect(issued.status).toBe(200)
-    if (issued.status !== 200) return
+    if (issued.status !== 200) {return}
     const url = new URL(issued.redirectTo)
     expect(url.origin + url.pathname).toBe(REDIRECT)
     expect(url.searchParams.get('state')).toBe('state-1')
@@ -87,7 +87,7 @@ describe('handleDesktopAuth session', () => {
   it('refuses a stolen code used without the right verifier (PKCE)', async () => {
     const deps = makeDeps()
     const issued = await issueCode('good-supabase-token', makeParams(), deps)
-    if (issued.status !== 200) throw new Error('issueCode failed')
+    if (issued.status !== 200) {throw new Error('issueCode failed')}
     const code = new URL(issued.redirectTo).searchParams.get('code')
     const reply = await handleDesktopAuth(
       'session',
@@ -100,7 +100,7 @@ describe('handleDesktopAuth session', () => {
 
   it('refuses a code older than 2 minutes', async () => {
     const issued = await issueCode('good-supabase-token', makeParams(), makeDeps())
-    if (issued.status !== 200) throw new Error('issueCode failed')
+    if (issued.status !== 200) {throw new Error('issueCode failed')}
     const code = new URL(issued.redirectTo).searchParams.get('code')
     const later = makeDeps({ now: NOW + 2 * 60 * 1000 })
     const reply = await handleDesktopAuth(
@@ -114,7 +114,7 @@ describe('handleDesktopAuth session', () => {
 
   it('refuses a code signed with another secret, and junk bodies', async () => {
     const issued = await issueCode('good-supabase-token', makeParams(), makeDeps({ secret: 'other' }))
-    if (issued.status !== 200) throw new Error('issueCode failed')
+    if (issued.status !== 200) {throw new Error('issueCode failed')}
     const code = new URL(issued.redirectTo).searchParams.get('code')
     const forged = await handleDesktopAuth('session', { code, codeVerifier: VERIFIER, nonce: 'nonce-1', redirectUri: REDIRECT, state: 'state-1' }, '', makeDeps())
     expect(forged.body).toEqual({ error: 'invalid_code' })

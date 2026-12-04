@@ -6,7 +6,7 @@ import { makeServerDeps, readJson, replyJson } from './_lib/server-deps'
 
 export async function POST(request: Request): Promise<Response> {
   const deps = makeServerDeps()
-  if (!deps) return replyJson(500, { error: 'server_not_configured' })
+  if (!deps) {return replyJson(500, { error: 'server_not_configured' })}
   const name = new URL(request.url).searchParams.get('name') ?? ''
   const bearer = (request.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
   const reply = await handleDesktopAuth(name, await readJson(request), bearer, deps)

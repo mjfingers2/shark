@@ -77,14 +77,14 @@ export async function issueCode(
   deps: AuthDeps
 ): Promise<{ status: 200; redirectTo: string } | { status: 400 | 401; error: string }> {
   const problem = findAuthorizeProblem(params)
-  if (problem) return { status: 400, error: problem }
+  if (problem) {return { status: 400, error: problem }}
   // Supabase 로그인 표(JWT)는 1,000글자 가까이 되기도 해서 따로 넉넉하게 본다.
   if (typeof supabaseAccessToken !== 'string' || supabaseAccessToken.length === 0 || supabaseAccessToken.length > 8192) {
     return { status: 401, error: 'not_signed_in' }
   }
 
   const user = await deps.getSupabaseUser(supabaseAccessToken)
-  if (!user) return { status: 401, error: 'not_signed_in' }
+  if (!user) {return { status: 401, error: 'not_signed_in' }}
 
   const code = signToken(
     {
@@ -125,13 +125,13 @@ export async function handleDesktopAuth(
     case 'refresh':
     case 'profile': {
       const payload = verifyToken(input.refreshToken, 'refresh', deps)
-      if (!payload) return { status: 401, body: { error: 'invalid_refresh_token' } }
+      if (!payload) {return { status: 401, body: { error: 'invalid_refresh_token' } }}
       return { status: 200, body: makeSession(payload, deps) }
     }
     case 'capabilities':
     case 'org': {
       const payload = verifyToken(bearer, 'access', deps)
-      if (!payload) return { status: 401, body: { error: 'invalid_access_token' } }
+      if (!payload) {return { status: 401, body: { error: 'invalid_access_token' } }}
       return {
         status: 200,
         body: { cloud: makeCloud(payload, deps.now), organizations: [], capabilities: makeCapabilities(deps.now) }
@@ -154,13 +154,13 @@ export async function handleDesktopAuth(
 
 /** 앱이 Relay 서버에 들어갈 입장권을 달라고 할 때. 앱은 {relayToken, expiresAt} 만 받아들인다. */
 function issueRelayToken(input: Record<string, unknown>, bearer: string, deps: AuthDeps): AuthReply {
-  if (!deps.relay) return { status: 503, body: { error: 'relay_not_configured' } }
+  if (!deps.relay) {return { status: 503, body: { error: 'relay_not_configured' } }}
   const payload = verifyToken(bearer, 'access', deps)
-  if (!payload) return { status: 401, body: { error: 'invalid_access_token' } }
+  if (!payload) {return { status: 401, body: { error: 'invalid_access_token' } }}
   if (typeof input.relayHostId !== 'string' || !RELAY_HOST_ID.test(input.relayHostId)) {
     return { status: 400, body: { error: 'invalid_relay_host_id' } }
   }
-  if (!isShortString(input.hostPublicKeyB64)) return { status: 400, body: { error: 'invalid_host_public_key' } }
+  if (!isShortString(input.hostPublicKeyB64)) {return { status: 400, body: { error: 'invalid_host_public_key' } }}
   const expiresAt = deps.now + RELAY_TOKEN_LIFETIME_MS
   const relayToken = signRelayJwt(
     {
@@ -182,12 +182,12 @@ function issueRelayToken(input: Record<string, unknown>, bearer: string, deps: A
 function exchangeCode(input: Record<string, unknown>, deps: AuthDeps): AuthReply {
   const fail = (error: string): AuthReply => ({ status: 400, body: { error } })
   const payload = verifyToken(input.code, 'code', deps)
-  if (!payload) return fail('invalid_code')
-  if (input.redirectUri !== payload.redirectUri) return fail('redirect_uri_mismatch')
-  if (input.state !== payload.state) return fail('state_mismatch')
-  if (input.nonce !== payload.nonce) return fail('nonce_mismatch')
-  if (typeof input.codeVerifier !== 'string' || !isShortString(input.codeVerifier)) return fail('invalid_code_verifier')
-  if (makeChallenge(input.codeVerifier) !== payload.codeChallenge) return fail('invalid_code_verifier')
+  if (!payload) {return fail('invalid_code')}
+  if (input.redirectUri !== payload.redirectUri) {return fail('redirect_uri_mismatch')}
+  if (input.state !== payload.state) {return fail('state_mismatch')}
+  if (input.nonce !== payload.nonce) {return fail('nonce_mismatch')}
+  if (typeof input.codeVerifier !== 'string' || !isShortString(input.codeVerifier)) {return fail('invalid_code_verifier')}
+  if (makeChallenge(input.codeVerifier) !== payload.codeChallenge) {return fail('invalid_code_verifier')}
   return { status: 200, body: makeSession(payload, deps) }
 }
 
@@ -219,11 +219,11 @@ function makeCapabilities(now: number): Record<string, unknown> {
 }
 
 function findAuthorizeProblem(params: AuthorizeParams): string | null {
-  if (params.clientId !== DESKTOP_CLIENT_ID) return 'unknown_client'
-  if (!LOOPBACK_CALLBACK.test(params.redirectUri)) return 'invalid_redirect_uri'
-  if (params.codeChallengeMethod !== 'S256') return 'unsupported_challenge_method'
+  if (params.clientId !== DESKTOP_CLIENT_ID) {return 'unknown_client'}
+  if (!LOOPBACK_CALLBACK.test(params.redirectUri)) {return 'invalid_redirect_uri'}
+  if (params.codeChallengeMethod !== 'S256') {return 'unsupported_challenge_method'}
   for (const value of [params.state, params.nonce, params.codeChallenge]) {
-    if (!isShortString(value)) return 'invalid_request'
+    if (!isShortString(value)) {return 'invalid_request'}
   }
   return null
 }
@@ -238,20 +238,20 @@ function signToken(payload: TokenPayload, secret: string): string {
 }
 
 function verifyToken(token: unknown, kind: TokenKind, deps: AuthDeps): TokenPayload | null {
-  if (typeof token !== 'string' || token.length > 4096) return null
+  if (typeof token !== 'string' || token.length > 4096) {return null}
   const [content, signature, extra] = token.split('.')
-  if (!content || !signature || extra !== undefined) return null
+  if (!content || !signature || extra !== undefined) {return null}
   const expected = Buffer.from(makeSignature(content, deps.secret))
   const given = Buffer.from(signature)
-  if (expected.length !== given.length || !timingSafeEqual(expected, given)) return null
+  if (expected.length !== given.length || !timingSafeEqual(expected, given)) {return null}
   let payload: unknown
   try {
     payload = JSON.parse(Buffer.from(content, 'base64url').toString('utf8'))
   } catch {
     return null
   }
-  if (!isRecord(payload) || payload.kind !== kind) return null
-  if (typeof payload.expiresAt !== 'number' || payload.expiresAt <= deps.now) return null
+  if (!isRecord(payload) || payload.kind !== kind) {return null}
+  if (typeof payload.expiresAt !== 'number' || payload.expiresAt <= deps.now) {return null}
   return payload as TokenPayload
 }
 

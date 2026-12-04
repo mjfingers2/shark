@@ -7,7 +7,7 @@ import { makeServerDeps, readJson, replyJson } from './_lib/server-deps'
 
 export async function POST(request: Request): Promise<Response> {
   const deps = makeServerDeps()
-  if (!deps) return replyJson(500, { error: 'server_not_configured' })
+  if (!deps) {return replyJson(500, { error: 'server_not_configured' })}
   const body = (await readJson(request)) as { supabaseAccessToken?: unknown; params?: Partial<AuthorizeParams> } | null
   const params = body?.params ?? {}
   const result = await issueCode(

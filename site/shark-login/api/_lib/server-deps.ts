@@ -11,7 +11,7 @@ export const SUPABASE_KEY = 'sb_publishable_UIVOvIEtr_-aZDNEoWTkiQ_kgjX-m6B'
 
 export function makeServerDeps(): AuthDeps | null {
   const secret = process.env.SHARK_AUTH_SECRET
-  if (!secret || secret.length < 32) return null
+  if (!secret || secret.length < 32) {return null}
   return {
     secret,
     // eslint-disable-next-line no-restricted-properties -- 서버 껍질이라 실제 시각이 필요하다
@@ -27,10 +27,10 @@ export const RELAY_KEY_ID = 'shark-relay-1'
 /** Relay 입장권 도장용 비밀 열쇠 (P-256, PKCS8 PEM 을 base64 로 한 줄로 만든 것). 없으면 null. */
 export function readRelayKey(): { privateKey: KeyObject; kid: string; issuer: string } | null {
   const encoded = process.env.SHARK_RELAY_PRIVATE_KEY
-  if (!encoded) return null
+  if (!encoded) {return null}
   try {
     const privateKey = createPrivateKey(Buffer.from(encoded, 'base64').toString('utf8'))
-    if (privateKey.asymmetricKeyType !== 'ec') return null
+    if (privateKey.asymmetricKeyType !== 'ec') {return null}
     return { privateKey, kid: RELAY_KEY_ID, issuer: RELAY_ISSUER }
   } catch {
     return null
@@ -43,9 +43,9 @@ async function getSupabaseUser(supabaseAccessToken: string): Promise<SupabaseUse
       headers: { apikey: SUPABASE_KEY, authorization: `Bearer ${supabaseAccessToken}` },
       signal: AbortSignal.timeout(10_000)
     })
-    if (!response.ok) return null
+    if (!response.ok) {return null}
     const user = (await response.json()) as { id?: unknown; email?: unknown; user_metadata?: Record<string, unknown> }
-    if (typeof user.id !== 'string' || typeof user.email !== 'string') return null
+    if (typeof user.id !== 'string' || typeof user.email !== 'string') {return null}
     const name = user.user_metadata?.shark_name
     return {
       id: user.id,
