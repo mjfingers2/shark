@@ -6,7 +6,8 @@ export function registerRepoFolderPickerHandlers(mainWindow: BrowserWindow): voi
   ipcMain.handle('repos:pickFolder', async () => {
     const result = await showSingleFlightOpenDialog(
       {
-        properties: ['openDirectory']
+        // Shark: "프로젝트 열기" 창에서 바로 새 폴더를 만들 수 있게 한다 (맥의 "새 폴더" 단추).
+        properties: ['openDirectory', 'createDirectory']
       },
       mainWindow
     )
@@ -19,7 +20,7 @@ export function registerRepoFolderPickerHandlers(mainWindow: BrowserWindow): voi
   ipcMain.handle('repos:pickFolders', async () => {
     const result = await showSingleFlightOpenDialog(
       {
-        properties: ['openDirectory', 'multiSelections']
+        properties: ['openDirectory', 'multiSelections', 'createDirectory']
       },
       mainWindow
     )
