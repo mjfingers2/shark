@@ -11,7 +11,8 @@
  * 토큰은 데이터베이스 없이 "내용.서명" 꼴로 만든다 (HMAC-SHA256). 서명을 만들 수 있는 건
  * secret 을 가진 이 서버뿐이라, 앱이 들고 온 토큰이 진짜인지 서명만 보고 안다.
  */
-import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual, type KeyObject } from 'node:crypto'
+import { signRelayJwt } from './relay-jwt'
 
 export const DESKTOP_CLIENT_ID = 'shark-desktop'
 
@@ -25,6 +26,8 @@ export type AuthDeps = {
   secret: string
   now: number
   getSupabaseUser: (supabaseAccessToken: string) => Promise<SupabaseUser | null>
+  /** Relay 입장권 도장. 없으면 relay-token 은 503 (아직 Relay 서버를 안 켠 상태). */
+  relay?: { privateKey: KeyObject; kid: string; issuer: string }
 }
 
 export type AuthReply = { status: number; body: Record<string, unknown> }
@@ -44,6 +47,8 @@ const ACCESS_LIFETIME_MS = 60 * 60 * 1000
 const REFRESH_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000
 const LOOPBACK_CALLBACK = /^http:\/\/127\.0\.0\.1:\d{1,5}\/auth\/callback$/
 const MAX_FIELD_LENGTH = 512
+const RELAY_TOKEN_LIFETIME_MS = 15 * 60 * 1000
+const RELAY_HOST_ID = /^[A-Za-z0-9_-]{16}$/
 
 type TokenKind = 'code' | 'access' | 'refresh'
 
@@ -136,8 +141,9 @@ export async function handleDesktopAuth(
       // 토큰을 서버에 저장하지 않으니 지울 것도 없다. 앱이 자기 쪽 토큰을 지운다.
       return { status: 200, body: { ok: true } }
     case 'relay-token':
+      return issueRelayToken(input, bearer, deps)
     case 'connector-token':
-      // Relay·커넥터는 Orca 회사 서버가 있어야 돌아가서 Shark 계정으로는 못 준다.
+      // 커넥터는 Orca 회사 서버가 있어야 돌아가서 Shark 계정으로는 못 준다.
       return { status: 403, body: { error: 'not_supported_by_shark' } }
     default:
       return { status: 404, body: { error: 'not_found' } }
@@ -145,6 +151,33 @@ export async function handleDesktopAuth(
 }
 
 // ─── 안에서만 쓰는 함수들 ────────────────────────────────────────────────
+
+/** 앱이 Relay 서버에 들어갈 입장권을 달라고 할 때. 앱은 {relayToken, expiresAt} 만 받아들인다. */
+function issueRelayToken(input: Record<string, unknown>, bearer: string, deps: AuthDeps): AuthReply {
+  if (!deps.relay) return { status: 503, body: { error: 'relay_not_configured' } }
+  const payload = verifyToken(bearer, 'access', deps)
+  if (!payload) return { status: 401, body: { error: 'invalid_access_token' } }
+  if (typeof input.relayHostId !== 'string' || !RELAY_HOST_ID.test(input.relayHostId)) {
+    return { status: 400, body: { error: 'invalid_relay_host_id' } }
+  }
+  if (!isShortString(input.hostPublicKeyB64)) return { status: 400, body: { error: 'invalid_host_public_key' } }
+  const expiresAt = deps.now + RELAY_TOKEN_LIFETIME_MS
+  const relayToken = signRelayJwt(
+    {
+      iss: deps.relay.issuer,
+      aud: 'orca-relay',
+      sub: payload.userId,
+      prof: `shark-${payload.userId}`,
+      relayHostId: input.relayHostId,
+      purpose: 'host-control',
+      iat: Math.floor(deps.now / 1000),
+      exp: Math.floor(expiresAt / 1000)
+    },
+    deps.relay.privateKey,
+    deps.relay.kid
+  )
+  return { status: 200, body: { relayToken, expiresAt } }
+}
 
 function exchangeCode(input: Record<string, unknown>, deps: AuthDeps): AuthReply {
   const fail = (error: string): AuthReply => ({ status: 400, body: { error } })

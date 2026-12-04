@@ -1,14 +1,30 @@
 {
   "rewrites": [
-    { "source": "/v1/desktop/auth/authorize", "destination": "/index.html" },
-    { "source": "/v1/desktop/auth/:name", "destination": "/api/auth?name=:name" }
+    {
+      "source": "/.well-known/jwks.json",
+      "destination": "/api/jwks"
+    },
+    {
+      "source": "/v1/desktop/auth/authorize",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/v1/desktop/auth/:name",
+      "destination": "/api/auth?name=:name"
+    }
   ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "no-referrer" }
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
       ]
     }
   ]

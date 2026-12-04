@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto'
+import { createHash, createPublicKey, generateKeyPairSync, verify } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
+import { makeJwks } from './relay-jwt'
 import { handleDesktopAuth, issueCode, type AuthDeps, type AuthorizeParams } from './shark-auth'
 
 const NOW = 1_800_000_000_000
@@ -147,9 +148,55 @@ describe('handleDesktopAuth after sign-in', () => {
     expect(expired.status).toBe(401)
   })
 
-  it('logout always succeeds, relay is not offered, unknown names are 404', async () => {
+  it('logout always succeeds, relay waits for its key, unknown names are 404', async () => {
     expect((await handleDesktopAuth('logout', {}, '', makeDeps())).status).toBe(200)
-    expect((await handleDesktopAuth('relay-token', {}, '', makeDeps())).status).toBe(403)
+    expect((await handleDesktopAuth('relay-token', {}, '', makeDeps())).status).toBe(503)
+    expect((await handleDesktopAuth('connector-token', {}, '', makeDeps())).status).toBe(403)
     expect((await handleDesktopAuth('nope', {}, '', makeDeps())).status).toBe(404)
+  })
+})
+
+describe('relay-token', () => {
+  const { privateKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' })
+  const relay = { privateKey, kid: 'shark-relay-1', issuer: 'https://shark-login-app.vercel.app' }
+  const HOST_ID = 'AbCdEfGh12345678'
+
+  it('gives a signed ES256 ticket the relay server can check with the JWKS', async () => {
+    const deps = makeDeps({ relay })
+    const session = await signIn(deps)
+    const reply = await handleDesktopAuth('relay-token', { relayHostId: HOST_ID, hostPublicKeyB64: 'cHVibGlj' }, String(session.body.accessToken), deps)
+    expect(reply.status).toBe(200)
+    expect(Object.keys(reply.body).sort()).toEqual(['expiresAt', 'relayToken'])
+    expect(reply.body.expiresAt).toBe(NOW + 15 * 60 * 1000)
+
+    const [header, body, signature] = String(reply.body.relayToken).split('.')
+    const publicKey = createPublicKey({ key: makeJwks(privateKey, 'shark-relay-1').keys[0] as never, format: 'jwk' })
+    const isValid = verify('sha256', Buffer.from(`${header}.${body}`), { key: publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(signature!, 'base64url'))
+    expect(isValid).toBe(true)
+    expect(JSON.parse(Buffer.from(header!, 'base64url').toString())).toEqual({ alg: 'ES256', typ: 'JWT', kid: 'shark-relay-1' })
+    expect(JSON.parse(Buffer.from(body!, 'base64url').toString())).toEqual({
+      iss: relay.issuer,
+      aud: 'orca-relay',
+      sub: 'user-1',
+      prof: 'shark-user-1',
+      relayHostId: HOST_ID,
+      purpose: 'host-control',
+      iat: NOW / 1000,
+      exp: (NOW + 15 * 60 * 1000) / 1000
+    })
+  })
+
+  it('refuses a host id that is not 16 url-safe letters', async () => {
+    const deps = makeDeps({ relay })
+    const session = await signIn(deps)
+    const reply = await handleDesktopAuth('relay-token', { relayHostId: 'short', hostPublicKeyB64: 'cHVibGlj' }, String(session.body.accessToken), deps)
+    expect(reply).toEqual({ status: 400, body: { error: 'invalid_relay_host_id' } })
+  })
+
+  it('refuses without a live access token (refresh token is not enough)', async () => {
+    const deps = makeDeps({ relay })
+    const session = await signIn(deps)
+    const reply = await handleDesktopAuth('relay-token', { relayHostId: HOST_ID, hostPublicKeyB64: 'cHVibGlj' }, String(session.body.refreshToken), deps)
+    expect(reply.status).toBe(401)
   })
 })
