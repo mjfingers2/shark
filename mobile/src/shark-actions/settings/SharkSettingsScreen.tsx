@@ -9,6 +9,10 @@ import { useFocusedSettingsHostClients } from '../../settings/settings-host-clie
 import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
 import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-rpc-request-port'
 import { useSharkHostSettings } from '../host-settings/use-shark-host-settings'
+import {
+  saveHostSidebarStyle,
+  useHostSidebarStyle
+} from '../../storage/host-sidebar-style-preference'
 
 /** Settings → Shark: this phone's finish alerts (when given), then each paired desktop's Shark switches. */
 export function SharkSettingsScreen({
@@ -37,6 +41,7 @@ export function SharkSettingsScreen({
   return (
     <SettingsScreen title={t('shark.settings.title', 'Shark')} onBack={onBack}>
       {renderPhoneSection?.(focused) ?? null}
+      <SharkDeviceSection />
       {hosts !== null && hosts.length === 0 ? (
         <SettingsNote>
           {t('shark.settings.noDesktop', 'Pair a desktop to change its Shark settings.')}
@@ -54,6 +59,33 @@ export function SharkSettingsScreen({
         )
       })}
     </SettingsScreen>
+  )
+}
+
+/** This device's own look: the wide-layout sidebar as a floating glass card or docked to the edge. */
+function SharkDeviceSection() {
+  const t = useMobileTranslation()
+  const floating = useHostSidebarStyle() === 'floating'
+  const label = t('shark.settings.floatingSidebar', 'Floating sidebar')
+  return (
+    <SettingsSection
+      title={t('shark.settings.thisDevice', 'This device')}
+      footer={t(
+        'shark.settings.floatingSidebarFooter',
+        'On a wide screen, show the left list as a rounded glass card you can fold away. Off keeps it docked to the edge.'
+      )}
+    >
+      <ListRow
+        title={label}
+        accessory={
+          <MobileSwitch
+            value={floating}
+            accessibilityLabel={label}
+            onValueChange={(on) => void saveHostSidebarStyle(on ? 'floating' : 'docked')}
+          />
+        }
+      />
+    </SettingsSection>
   )
 }
 

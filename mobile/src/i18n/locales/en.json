@@ -5112,7 +5112,10 @@
       "notificationsFooter": "Get a push on this phone when an agent finishes its work.",
       "notificationDetails": "Notification details",
       "noDesktop": "Pair a desktop to change its Shark settings.",
-      "desktopOffline": "Connect to this desktop to change these."
+      "desktopOffline": "Connect to this desktop to change these.",
+      "thisDevice": "This device",
+      "floatingSidebar": "Floating sidebar",
+      "floatingSidebarFooter": "On a wide screen, show the left list as a rounded glass card you can fold away. Off keeps it docked to the edge."
     }
   },
   "browserShell": {

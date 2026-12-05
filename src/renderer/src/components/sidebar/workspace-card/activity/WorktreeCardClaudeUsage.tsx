@@ -1,4 +1,5 @@
 import React from 'react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useNow } from '@/hooks/use-now'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
@@ -12,6 +13,24 @@ import {
 } from '../../../../../../shared/sidebar-usage-sections'
 
 const DAY_MS = 24 * 60 * 60_000
+// Shark: the usage block folds to one line; remembered on this machine like other sidebar toggles.
+const COLLAPSED_STORAGE_KEY = 'shark:sidebarUsageCollapsed'
+
+function readCollapsed(): boolean {
+  try {
+    return localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
+function writeCollapsed(collapsed: boolean): void {
+  try {
+    localStorage.setItem(COLLAPSED_STORAGE_KEY, String(collapsed))
+  } catch {
+    // Storage can be unavailable; the fold still works for this session.
+  }
+}
 
 /** "Resets at 10:50 PM" today, "Resets Mon, Nov 16 at 5:00 PM" later, as Claude Code words it. */
 function resetCaption(
@@ -89,6 +108,19 @@ function rowLabel(row: SidebarUsageRow, t: ReturnType<typeof useTranslate>): str
   return row.label ? `${row.label} · ${plain}` : plain
 }
 
+/** Folded line: each service with its fullest window, e.g. "Claude 62% · GPT 12%". */
+function foldedSummary(sections: readonly SidebarUsageSection[]): string {
+  return sections
+    .filter((section) => section.rows.length > 0)
+    .map((section) => {
+      const fullest = Math.max(
+        ...section.rows.map((row) => clampUsedPercent(row.window.usedPercent))
+      )
+      return `${SECTION_TITLES[section.provider]} ${Math.round(fullest)}%`
+    })
+    .join(' · ')
+}
+
 /** Claude, Gemini and GPT usage, each under its own name, at the top of the left sidebar. */
 export const WorktreeCardClaudeUsage = React.memo(function WorktreeCardClaudeUsage() {
   const t = useTranslate()
@@ -98,34 +130,58 @@ export const WorktreeCardClaudeUsage = React.memo(function WorktreeCardClaudeUsa
   const antigravity = useAppStore((s) => s.rateLimits?.antigravity ?? null)
   const now = useNow(30_000)
   const sections = sidebarUsageSections({ claude, codex, gemini, antigravity })
+  const [collapsed, setCollapsed] = React.useState(readCollapsed)
+  const toggleCollapsed = React.useCallback(() => {
+    const next = !collapsed
+    setCollapsed(next)
+    writeCollapsed(next)
+  }, [collapsed])
   if (sections.length === 0) {
     return null
   }
+  const Chevron = collapsed ? ChevronRight : ChevronDown
   return (
     <section
       data-worktree-claude-usage
       aria-label={t('sidebar.claudeUsage.title', 'Usage')}
       className="shrink-0 space-y-3 px-4 pt-3 pb-2"
     >
-      <div className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-        {t('sidebar.claudeUsage.title', 'Usage')}
-      </div>
-      {sections.map((section) => (
-        <div key={section.provider} data-usage-provider={section.provider} className="space-y-2">
-          <div className="text-[12px] font-semibold text-foreground">
-            {SECTION_TITLES[section.provider]}
-          </div>
-          {section.rows.length === 0 ? (
-            <div className="text-[11px] text-muted-foreground">
-              {t('sidebar.claudeUsage.noData', 'No usage yet')}
+      <button
+        type="button"
+        aria-expanded={!collapsed}
+        onClick={toggleCollapsed}
+        className="-mx-1 flex w-[calc(100%+0.5rem)] items-center gap-1 rounded px-1 text-left text-[11px] font-semibold tracking-wider text-muted-foreground uppercase hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      >
+        <Chevron className="size-3 shrink-0" aria-hidden />
+        <span>{t('sidebar.claudeUsage.title', 'Usage')}</span>
+        {collapsed ? (
+          <span className="ml-auto truncate font-normal tracking-normal normal-case tabular-nums">
+            {foldedSummary(sections)}
+          </span>
+        ) : null}
+      </button>
+      {collapsed
+        ? null
+        : sections.map((section) => (
+            <div
+              key={section.provider}
+              data-usage-provider={section.provider}
+              className="space-y-2"
+            >
+              <div className="text-[12px] font-semibold text-foreground">
+                {SECTION_TITLES[section.provider]}
+              </div>
+              {section.rows.length === 0 ? (
+                <div className="text-[11px] text-muted-foreground">
+                  {t('sidebar.claudeUsage.noData', 'No usage yet')}
+                </div>
+              ) : (
+                section.rows.map((row) => (
+                  <UsageRow key={row.id} label={rowLabel(row, t)} window={row.window} now={now} />
+                ))
+              )}
             </div>
-          ) : (
-            section.rows.map((row) => (
-              <UsageRow key={row.id} label={rowLabel(row, t)} window={row.window} now={now} />
-            ))
-          )}
-        </div>
-      ))}
+          ))}
     </section>
   )
 })

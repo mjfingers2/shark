@@ -4345,7 +4345,10 @@
       "notificationsFooter": "에이전트가 작업을 끝내면 이 폰으로 알림을 받아요.",
       "notificationDetails": "알림 자세히",
       "noDesktop": "데스크톱을 페어링하면 Shark 설정을 바꿀 수 있어요.",
-      "desktopOffline": "이 데스크톱에 연결되면 바꿀 수 있어요."
+      "desktopOffline": "이 데스크톱에 연결되면 바꿀 수 있어요.",
+      "thisDevice": "이 기기",
+      "floatingSidebar": "플로팅 사이드바",
+      "floatingSidebarFooter": "넓은 화면에서 왼쪽 목록을 접었다 펼 수 있는 둥근 유리 카드로 보여 줘요. 끄면 예전처럼 가장자리에 붙어요."
     }
   },
   "browserShell": {

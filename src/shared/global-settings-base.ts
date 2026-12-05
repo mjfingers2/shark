@@ -27,6 +27,7 @@ import type { KeybindingGlobalSettings } from './keybindings/global-settings'
 import type { WorkspaceCleanupPolicySettings } from './workspace-cleanup/workspace-cleanup-policy'
 import type { PRAutoRefreshSettings } from './review-refresh-policy'
 import type { BrowserAutoPreviewSettings } from './browser/preview/browser-auto-preview-settings'
+import type { SharkSidebarSettings } from './ui-chrome-types'
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */
 export type GlobalSettingsBase = AntigravityChatAuthSettings &
@@ -57,4 +58,5 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   KeybindingGlobalSettings &
   WorkspaceCleanupPolicySettings &
   PRAutoRefreshSettings &
-  BrowserAutoPreviewSettings
+  BrowserAutoPreviewSettings &
+  SharkSidebarSettings

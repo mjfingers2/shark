@@ -2,6 +2,7 @@ import { memo, Suspense, useCallback, useRef } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
+import { resolveLeftSidebarLayout } from '@/components/sidebar/sidebar-floating-card'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
@@ -127,6 +128,9 @@ export function AppWorkspaceShell(props: {
   const { setOpenWithFocus } = floatingWorkspace
   // `orca plugin shot` captures the right sidebar, which the parked launcher floats over.
   const capturingPluginShot = usePluginViewCaptureStore((s) => s.capturing)
+  // A floating sidebar card sits below a titlebar-colored strip rather than one painted as the sidebar.
+  const storedSidebarLayout = useAppStore((s) => s.settings?.leftSidebarLayout)
+  const sidebarFloats = resolveLeftSidebarLayout(storedSidebarLayout) === 'floating'
   const toggleFloatingWorkspace = useCallback(
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
@@ -166,7 +170,9 @@ export function AppWorkspaceShell(props: {
                     className={`titlebar-left${
                       layout.leftTitlebarChromeLayout.isFloating
                         ? ' titlebar-left-floating absolute top-0 left-0 z-10 w-max border-r border-border'
-                        : ''
+                        : sidebarFloats
+                          ? ' titlebar-left-floating'
+                          : ''
                     }`}
                     style={{
                       // Why: custom sidebar appearances are scoped to the sidebar root; mirror those vars onto the header in the same left-column panel.

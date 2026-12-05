@@ -5,6 +5,11 @@ import { useSidebarResize } from '@/hooks/useSidebarResize'
 import SidebarHeader from './SidebarHeader'
 import SidebarNav from './SidebarNav'
 import { setSidebarLiveWidth } from './sidebar-live-width'
+import {
+  getSidebarCardClassName,
+  getSidebarOuterWidth,
+  resolveLeftSidebarLayout
+} from './sidebar-floating-card'
 import SetupScriptPromptCard from './SetupScriptPromptCard'
 import WorktreeList from './worktree-list/listing/WorktreeList'
 import WslMovedProjectsSection from './WslMovedProjectsSection'
@@ -110,6 +115,12 @@ function Sidebar({
   const activeModal = useAppStore((s) => s.activeModal)
   const statusBarVisible = useAppStore((s) => s.statusBarVisible)
   const leftSidebarStyle = useMemo(() => resolveLeftSidebarStyleVariables(settings), [settings])
+  const sidebarLayout = resolveLeftSidebarLayout(settings?.leftSidebarLayout)
+  // Drawers open from where the sidebar's room ends, which takes in a floating card's gaps.
+  const publishSidebarLiveWidth = React.useCallback(
+    (width: number) => setSidebarLiveWidth(getSidebarOuterWidth(sidebarLayout, width)),
+    [sidebarLayout]
+  )
   const { dropOwnerRef, dropHandlers, affordance } = useSidebarProjectDrop()
   const {
     workspaceBoardOpen,
@@ -155,7 +166,7 @@ function Sidebar({
     maxWidth: MAX_WIDTH,
     deltaSign: 1,
     setWidth: setSidebarWidth,
-    onDraftWidthChange: setSidebarLiveWidth
+    onDraftWidthChange: publishSidebarLiveWidth
   })
 
   const drawerCoversSeam =
@@ -177,7 +188,10 @@ function Sidebar({
       <div className="relative flex min-h-0 flex-shrink-0 scrollbar-sleek-parent">
         <div
           ref={sidebarRef}
-          className="relative min-h-0 flex-shrink-0 bg-worktree-sidebar flex flex-col overflow-hidden"
+          className={cn(
+            'relative min-h-0 flex-shrink-0 flex flex-col overflow-hidden',
+            getSidebarCardClassName(sidebarLayout, sidebarOpen, isResizing)
+          )}
           style={leftSidebarStyle}
           {...dropHandlers}
         >

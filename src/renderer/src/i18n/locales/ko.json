@@ -7011,7 +7011,11 @@
             "tintDescription": "왼쪽 사이드바를 기본값으로 두거나 색조를 적용합니다. 터미널을 따르려면 라이트 또는 다크 테마로 Terminal에 맞춤을 선택하세요.",
             "fcc653abee": "왼쪽 사이드바 모양",
             "df205a675e": "색조 강도",
-            "ba1d9a0607": "사이드바 색조"
+            "ba1d9a0607": "사이드바 색조",
+            "layout": "왼쪽 사이드바 배치",
+            "layoutDescription": "왼쪽 사이드바를 둥근 유리 카드처럼 띄우거나, 예전처럼 창 가장자리에 붙여 둬요.",
+            "layoutFloating": "플로팅",
+            "layoutDocked": "기존 방식"
           },
           "interfaceTitle": "인터페이스",
           "terminalTitle": "터미널",

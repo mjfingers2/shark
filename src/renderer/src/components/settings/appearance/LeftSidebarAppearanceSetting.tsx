@@ -1,6 +1,10 @@
 import type React from 'react'
 import type { GlobalSettings } from '../../../../../shared/global-settings-types'
-import type { LeftSidebarAppearanceMode } from '../../../../../shared/ui-chrome-types'
+import type {
+  LeftSidebarAppearanceMode,
+  LeftSidebarLayout
+} from '../../../../../shared/ui-chrome-types'
+import { resolveLeftSidebarLayout } from '../../sidebar/sidebar-floating-card'
 import {
   DEFAULT_LEFT_SIDEBAR_TINT_COLOR,
   DEFAULT_LEFT_SIDEBAR_TINT_OPACITY,
@@ -26,6 +30,44 @@ export function LeftSidebarAppearanceSetting({
   const t = useTranslate()
   return (
     <div className="space-y-2">
+      {/* Shark: floating glass card or the old edge-docked column. */}
+      <SettingsRow
+        label={t(
+          'auto.components.settings.AppearancePane.leftSidebarAppearance.layout',
+          'Left sidebar layout'
+        )}
+        description={t(
+          'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutDescription',
+          'Float the left sidebar as a rounded glass card, or keep it docked to the window edge.'
+        )}
+        control={
+          <SettingsSegmentedControl<LeftSidebarLayout>
+            size="sm"
+            value={resolveLeftSidebarLayout(settings.leftSidebarLayout)}
+            onChange={(leftSidebarLayout) => updateSettings({ leftSidebarLayout })}
+            ariaLabel={t(
+              'auto.components.settings.AppearancePane.leftSidebarAppearance.layout',
+              'Left sidebar layout'
+            )}
+            options={[
+              {
+                value: 'floating',
+                label: t(
+                  'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutFloating',
+                  'Floating'
+                )
+              },
+              {
+                value: 'docked',
+                label: t(
+                  'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutDocked',
+                  'Docked'
+                )
+              }
+            ]}
+          />
+        }
+      />
       <SettingsRow
         alignTop
         label={t(

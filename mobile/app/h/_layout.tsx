@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { View, PanResponder, Platform } from 'react-native'
 import { useGlobalSearchParams, usePathname } from 'expo-router'
-import { colors, radii } from '../../src/theme/mobile-theme'
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming
+} from 'react-native-reanimated'
+import { colors } from '../../src/theme/mobile-theme'
 import { themedStyleSheet } from '../../src/theme/themed-styles'
 import { useMobileColorScheme } from '../../src/theme/use-mobile-color-scheme'
 import { useResponsiveLayout } from '../../src/layout/responsive-layout'
@@ -16,7 +22,14 @@ import { HostProtocolGate } from '../../src/components/host-connection/HostProto
 import { HostScreen } from '../../src/host-screen/HostScreen'
 import { HostStack } from '../../src/navigation/host-stack'
 import { HostSidebarRevealContext } from '../../src/layout/host-sidebar-reveal'
-import { clampSidebarToWindow, FLOATING_SIDEBAR_GAP } from '../../src/layout/host-sidebar-geometry'
+import {
+  clampSidebarToWindow,
+  FLOATING_SIDEBAR_GAP,
+  FLOATING_SIDEBAR_RADIUS,
+  getFoldingSidebarFrame
+} from '../../src/layout/host-sidebar-geometry'
+import { useHostSidebarStyle } from '../../src/storage/host-sidebar-style-preference'
+import { useDrawerReducedMotion } from '../../src/components/bottom-drawer/bottom-drawer-constants'
 import { HostAreaServingContext } from '../../src/mobile-web-shell/host-gates/host-area-serving'
 import { usePageOwnsHostArea } from '../../src/mobile-web-shell/routing/page-owns-host-area'
 import { isOverlayPageRoute } from '../../src/new-workspace/overlay-page-route'
@@ -26,6 +39,7 @@ import { MobileDictationPillLayer } from '../../src/dictation/MobileDictationPil
 // Keep at least this much room for the detail pane when resizing the sidebar.
 const MIN_DETAIL_WIDTH = 320
 const RESIZE_EDGE_WIDTH = 24
+const SIDEBAR_FOLD_DURATION_MS = 220
 
 export default function HostGroupLayout() {
   useMobileColorScheme()
@@ -37,7 +51,12 @@ export default function HostGroupLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(true)
   // Keep the chosen width and clamp it per window, so a narrow pose (fold, rotation) never shrinks it for good.
   const [chosenSidebarWidth, setSidebarWidth] = useState(HOST_SIDEBAR_DEFAULT_WIDTH)
-  const sidebarWidth = clampSidebarToWindow(chosenSidebarWidth, windowWidth)
+  // Settings → Shark picks a floating glass card or the old edge-docked column.
+  const floating = useHostSidebarStyle() === 'floating'
+  const sidebarGap = floating ? FLOATING_SIDEBAR_GAP : 0
+  const sidebarGapRef = useRef(sidebarGap)
+  sidebarGapRef.current = sidebarGap
+  const sidebarWidth = clampSidebarToWindow(chosenSidebarWidth, windowWidth, sidebarGap)
 
   // Refs keep once-created PanResponder handlers reading current widths.
   const widthRef = useRef(sidebarWidth)
@@ -79,6 +98,42 @@ export default function HostGroupLayout() {
       : null
   const foldGap = foldSidebarWidth === null || !foldSplit ? 0 : foldSplit.end - foldSplit.start
   const canCollapseSidebar = showSidebar && detailHasContent && foldSidebarWidth === null
+  const sidebarShown = sidebarOpen || foldSidebarWidth !== null
+  const sidebarSlotWidth = foldSidebarWidth ?? sidebarWidth + 2 * sidebarGap
+
+  // The floating card slides out to the left and back in; the detail pane grows into its place.
+  const reducedMotion = useDrawerReducedMotion()
+  const sidebarOpenness = useSharedValue(sidebarShown ? 1 : 0)
+  useEffect(() => {
+    const target = sidebarShown ? 1 : 0
+    sidebarOpenness.value = reducedMotion
+      ? target
+      : withTiming(target, { duration: SIDEBAR_FOLD_DURATION_MS, easing: Easing.out(Easing.cubic) })
+  }, [sidebarShown, reducedMotion, sidebarOpenness])
+  // Why: a drag resize changes the width every frame; a plain captured number goes stale in the web
+  // build's animated styles, leaving the slot at its old width while the card grows past it.
+  const sidebarSlotWidthValue = useSharedValue(sidebarSlotWidth)
+  useEffect(() => {
+    sidebarSlotWidthValue.value = sidebarSlotWidth
+  }, [sidebarSlotWidth, sidebarSlotWidthValue])
+  const sidebarSlotStyle = useAnimatedStyle(
+    () => ({
+      width: getFoldingSidebarFrame(sidebarOpenness.value, sidebarSlotWidthValue.value).slotWidth
+    }),
+    [sidebarOpenness, sidebarSlotWidthValue]
+  )
+  const sidebarCardStyle = useAnimatedStyle(
+    () => ({
+      width: sidebarSlotWidthValue.value,
+      transform: [
+        {
+          translateX: getFoldingSidebarFrame(sidebarOpenness.value, sidebarSlotWidthValue.value)
+            .cardOffset
+        }
+      ]
+    }),
+    [sidebarOpenness, sidebarSlotWidthValue]
+  )
 
   // Base host detail is a placeholder; hiding its sidebar would leave nothing useful.
   useEffect(() => {
@@ -100,7 +155,13 @@ export default function HostGroupLayout() {
         dragStartRef.current = widthRef.current
       },
       onPanResponderMove: (_evt, g) => {
-        setSidebarWidth(clampSidebarToWindow(dragStartRef.current + g.dx, windowWidthRef.current))
+        setSidebarWidth(
+          clampSidebarToWindow(
+            dragStartRef.current + g.dx,
+            windowWidthRef.current,
+            sidebarGapRef.current
+          )
+        )
       },
       onPanResponderRelease: () => {
         void saveHostSidebarWidth(widthRef.current)
@@ -117,26 +178,35 @@ export default function HostGroupLayout() {
       {/* One dictation per host document, outliving the session screen that started it. */}
       <MobileDictationHostProvider>
         <View style={[styles.row, overlayRoute && styles.transparent]}>
-          {showSidebar && (sidebarOpen || foldSidebarWidth !== null) ? (
-            // The slot keeps the fold's split; the card floats inside it, clear of every edge.
-            <View
-              style={[
-                styles.sidebarSlot,
-                { width: foldSidebarWidth ?? sidebarWidth + 2 * FLOATING_SIDEBAR_GAP }
-              ]}
+          {showSidebar ? (
+            // The slot keeps the fold's split and folds to nothing; the card floats inside it, clear of every edge.
+            <Animated.View
+              style={[styles.sidebarSlot, sidebarSlotStyle]}
+              pointerEvents={sidebarShown ? 'auto' : 'none'}
+              aria-hidden={!sidebarShown}
             >
-              <View style={styles.sidebarCard}>
-                <HostScreen
-                  embedded
-                  hostId={hostId}
-                  onHideSidebar={canCollapseSidebar ? hideSidebar : undefined}
-                />
-              </View>
-              {/* Edge drag handle captures Android gestures above the list. */}
-              {foldSidebarWidth === null ? (
-                <View style={styles.resizeHandle} {...resizer.panHandlers} />
-              ) : null}
-            </View>
+              <Animated.View
+                style={[
+                  styles.sidebarFrame,
+                  floating && styles.sidebarFrameFloating,
+                  sidebarCardStyle
+                ]}
+              >
+                <View style={[styles.sidebarCard, floating && styles.sidebarCardFloating]}>
+                  <HostScreen
+                    embedded
+                    hostId={hostId}
+                    onHideSidebar={canCollapseSidebar ? hideSidebar : undefined}
+                  />
+                  {/* A glass rim: light catches the top edge and a faint sheen fades down the card. */}
+                  {floating ? <View pointerEvents="none" style={styles.sidebarGlass} /> : null}
+                </View>
+                {/* Edge drag handle captures Android gestures above the list. */}
+                {foldSidebarWidth === null ? (
+                  <View style={styles.resizeHandle} {...resizer.panHandlers} />
+                ) : null}
+              </Animated.View>
+            </Animated.View>
           ) : null}
           {foldGap > 0 ? <View style={{ width: foldGap }} /> : null}
           <View style={styles.detail}>
@@ -167,20 +237,43 @@ const styles = themedStyleSheet(() => ({
     backgroundColor: 'transparent'
   },
   sidebarSlot: {
+    overflow: 'hidden'
+  },
+  sidebarFrame: {
+    flex: 1
+  },
+  sidebarFrameFloating: {
     padding: FLOATING_SIDEBAR_GAP
   },
+  // Docked: the old edge column with its divider.
   sidebarCard: {
     flex: 1,
     overflow: 'hidden',
-    borderRadius: radii.surface,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
     backgroundColor: colors.bgBase,
+    borderRightWidth: 1,
+    borderRightColor: colors.borderSubtle
+  },
+  sidebarCardFloating: {
+    borderRightWidth: 0,
+    borderRadius: FLOATING_SIDEBAR_RADIUS,
     shadowColor: '#000',
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 6
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8
+  },
+  sidebarGlass: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    borderRadius: FLOATING_SIDEBAR_RADIUS,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
+    borderTopColor: 'rgba(255, 255, 255, 0.32)',
+    experimental_backgroundImage:
+      'linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0) 30%)'
   },
   // Elevated edge strip must sit above list to own Android drags.
   resizeHandle: {
