@@ -114,10 +114,14 @@ node config/scripts/native-build/macos/build-process-footprint-macos.mjs --singl
 node config/scripts/native-build/macos/build-notification-status-macos.mjs --single-arch
 pnpm run ensure:electron-runtime
 pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --arm64 --dir
-codesign --force --deep --sign - dist/mac-arm64/Shark.app
+codesign --force --deep --sign "Apple Development" dist/mac-arm64/Shark.app
 ```
 
 `dist/mac-arm64/Shark.app` 이 만들어져요.
+
+서명은 꼭 같은 인증서("Apple Development")로 해요. 임시 서명(`--sign -`)은 빌드할 때마다 서명이 바뀌어서,
+키체인이 매번 암호를 다시 묻고 그동안 Shark 가 창을 못 띄워요(켜지지 않는 것처럼 보임).
+같은 인증서로 서명하면 처음 한 번 "항상 허용"을 누른 뒤로는 다시 묻지 않아요.
 
 ## 라이선스
 
