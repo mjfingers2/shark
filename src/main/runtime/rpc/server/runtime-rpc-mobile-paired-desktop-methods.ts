@@ -36,6 +36,10 @@ export const PAIRED_DESKTOP_METHODS = [
   // The Mac republishes host changes it already observes.
   'runtime.clientEvents.subscribe',
   'runtime.clientEvents.unsubscribe',
+  // Shark: the desktop's test screens live on this Mac; the phone sees only what the desktop shares.
+  'testScreen.list',
+  'testScreen.frame',
+  'testScreen.input',
   'diagnostics.memory',
   'stats.summary',
   'ui.get',

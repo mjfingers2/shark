@@ -7,6 +7,7 @@ import { isClipboardTextByteLengthOverLimit } from '../../../../shared/clipboard
 export type TabCreateMenuOptionKind =
   | 'go-to-simulator'
   | 'new-browser'
+  | 'new-mac-app'
   | 'new-markdown'
   | 'new-simulator'
   | 'new-terminal'
@@ -40,6 +41,8 @@ export type TabCreateMenuOptionsContext = {
   hasOpenMarkdown: boolean
   hasSimulator: boolean
   simulatorIsGoTo: boolean
+  /** Shark: Mac app test screens, offered on macOS. */
+  hasMacApp?: boolean
   terminalOnly: boolean
   windowsShellEntries?: readonly { label: string; shell: BuiltInWindowsTerminalShell }[]
 }
@@ -124,7 +127,8 @@ export function buildTabCreateMenuOptions(
         t('auto.components.tab.bar.tab.create.menu.options.4f2a91e15b', 'browser'),
         t('auto.components.tab.bar.tab.create.menu.options.6d0e6a4b7a', 'new browser'),
         t('auto.components.tab.bar.tab.create.menu.options.c87ad57785', 'browser tab'),
-        t('auto.components.tab.bar.tab.create.menu.options.cce7ef1d2c', 'web')
+        t('auto.components.tab.bar.tab.create.menu.options.cce7ef1d2c', 'web'),
+        t('shark.testScreen.menu', 'Test Screen')
       ]
     })
   }
@@ -175,8 +179,19 @@ export function buildTabCreateMenuOptions(
         t('auto.components.tab.bar.tab.create.menu.options.1baeb07c17', 'ios simulator'),
         t('auto.components.tab.bar.tab.create.menu.options.8a580f88cf', 'iphone'),
         t('auto.components.tab.bar.tab.create.menu.options.7ecdc5ef08', 'ipad'),
-        t('auto.components.tab.bar.tab.create.menu.options.14965cc123', 'mobile')
+        t('auto.components.tab.bar.tab.create.menu.options.14965cc123', 'mobile'),
+        t('shark.testScreen.menu', 'Test Screen')
       ]
+    })
+  }
+
+  if (context.hasMacApp) {
+    const label = t('shark.testScreen.newMacApp', 'New Mac App Test Screen')
+    options.push({
+      id: 'new-mac-app',
+      kind: 'new-mac-app',
+      label,
+      keywords: [t('shark.testScreen.macApp', 'Mac app'), t('shark.testScreen.menu', 'Test Screen')]
     })
   }
 

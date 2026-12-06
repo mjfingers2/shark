@@ -23570,6 +23570,26 @@
       "description": "최근 폴더를 고르거나 다른 폴더를 여세요.",
       "descriptionEmpty": "시작할 폴더를 여세요.",
       "pickOther": "다른 폴더 열기"
+    },
+    "testScreen": {
+      "menu": "테스트 화면",
+      "web": "웹",
+      "phone": "아이폰",
+      "goToPhone": "아이폰으로 가기",
+      "macApp": "맥 앱",
+      "newMacApp": "새 맥 앱 테스트 화면",
+      "fullscreen": "전체화면",
+      "exitFullscreen": "전체화면 끝내기 (Esc)",
+      "pickApp": "어떤 맥 앱을 테스트할까요?",
+      "pickAppHint": "먼저 앱을 켠 다음(예: ./build.sh) 여기서 고르세요.",
+      "reloadApps": "앱 목록 새로고침",
+      "loadingApps": "켜져 있는 앱을 찾는 중…",
+      "otherApp": "다른 앱",
+      "permission": "앱을 보고 누르려면 macOS 설정에서 Orca Computer Use 의 손쉬운 사용과 화면 기록을 켜 주세요.",
+      "permissionAccessibility": "손쉬운 사용 켜기",
+      "permissionScreen": "화면 기록 켜기",
+      "appGone": "이 앱에 열린 창이 없어요. 앱을 다시 켜거나 다른 앱을 고르세요.",
+      "connecting": "앱 화면을 불러오는 중…"
     }
   }
 }

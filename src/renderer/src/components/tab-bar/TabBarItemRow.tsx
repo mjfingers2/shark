@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { isMacAppTab } from '@/lib/mac-app/mac-app-tab-id'
 import { useTranslation } from 'react-i18next'
 import { shallow } from 'zustand/shallow'
 import type { GitFileStatus } from '../../../../shared/git/status/git-status-types'
@@ -210,7 +211,7 @@ function TabBarItemRow({
       filePath: simulatorLabel,
       relativePath: simulatorLabel,
       worktreeId,
-      language: 'simulator',
+      language: isMacAppTab(item.data) ? 'mac-app' : 'simulator',
       isPreview: false,
       isDirty: false,
       mode: 'edit'

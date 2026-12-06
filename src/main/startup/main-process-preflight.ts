@@ -26,6 +26,7 @@ import {
   installUnhandledRejectionLogging
 } from './process-failure/main-process-error-guards'
 import { hydrateShellPath, mergePathSegments } from './shell-environment/hydrate-shell-path'
+import { applyXcodeDeveloperDirFallback } from './shell-environment/xcode-developer-dir'
 import { configureRemoteServerUpdater } from '../runtime/hosts/management/remote-server-updater'
 import {
   getRemoteServerUpdaterSnapshot,
@@ -176,6 +177,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     install: installRemoteServerUpdate
   })
   patchPackagedProcessPath()
+  void applyXcodeDeveloperDirFallback()
   // The synchronous seed covers early IPC; packaged login-shell hydration adds rc PATH later.
   if (app.isPackaged && process.platform !== 'win32') {
     void hydrateShellPath().then((result) => {

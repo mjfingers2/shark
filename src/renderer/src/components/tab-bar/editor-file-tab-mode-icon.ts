@@ -1,4 +1,5 @@
 import {
+  AppWindow,
   Eye,
   GitCompareArrows,
   GitGraph,
@@ -25,5 +26,7 @@ export function getEditorFileTabModeIcon(
             ? Eye
             : file.language === 'simulator'
               ? Smartphone
-              : null
+              : file.language === 'mac-app'
+                ? AppWindow
+                : null
 }

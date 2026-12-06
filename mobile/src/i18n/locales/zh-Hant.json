@@ -2430,7 +2430,6 @@
       "openingWorkspace": "正在開啟工作區"
     },
     "sheets": {
-      "browser": "瀏覽器",
       "browserUpdateRequired": "需更新桌面版，才能將瀏覽器畫面串流至手機",
       "chat": "聊天",
       "copyAllAndLeave": "全部複製並離開",

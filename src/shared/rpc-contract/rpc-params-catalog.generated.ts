@@ -741,6 +741,13 @@ import {
   TerminalUnsubscribe,
   TerminalUpdateViewport
 } from './terminal/terminal-viewport-schemas-params'
+import {
+  TestScreenInput,
+  TestScreenList,
+  TestScreenRef,
+  TestScreenRegisterMacApp,
+  TestScreenUnregisterMacApp
+} from './test-screen/test-screen-params'
 import { UpdaterCheckParams } from './updater/updater-params'
 import {
   WorkspaceCleanupPreviewParams,
@@ -1659,6 +1666,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminalDaemon.restartSevered': TerminalDaemonRestartSeveredParams,
   'terminalDaemon.setLimit': TerminalLimitUpdateParams,
   'terminalDaemon.severedStatus': null,
+  'testScreen.frame': TestScreenRef,
+  'testScreen.input': TestScreenInput,
+  'testScreen.list': TestScreenList,
+  'testScreen.registerMacApp': TestScreenRegisterMacApp,
+  'testScreen.unregisterMacApp': TestScreenUnregisterMacApp,
   'ui.get': null,
   'ui.getJiraQuickFilters': null,
   'ui.getJiraSavedFilters': null,

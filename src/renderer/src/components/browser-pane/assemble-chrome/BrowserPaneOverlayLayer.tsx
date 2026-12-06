@@ -9,6 +9,10 @@ import BrowserPane from './browser-workspace-pane'
 import { DeferredBrowserContent } from './DeferredBrowserContent'
 import type { BrowserChromeShortcutScope } from '../describe-page/browser-page-types'
 import { tabGroupBodyAnchorName } from '../../tab-group/tab-group-body-anchor'
+import {
+  applyTestScreenFullscreen,
+  useTestScreenFullscreen
+} from '@/lib/test-screen/test-screen-fullscreen'
 import { isFloatingWorkspaceId } from '../../../../../shared/floating-workspace-worktree'
 import { useBrowserGuestPaintRetention } from '../host-guest/retention/browser-guest-paint-retention'
 import {
@@ -65,31 +69,35 @@ const BrowserOverlaySlot = memo(function BrowserOverlaySlot({
   const needsGuestPaint = useBrowserGuestPaintRetention(browserPageIds)
   const isMountAdmitted = useAnyBrowserPageMountAdmission(browserPageIds)
   const isPaintable = isActive || needsGuestPaint || isMountAdmitted
+  const isFullscreen = useTestScreenFullscreen(browserTab.id) && isActive
   // Anchor changes move tabs without reparenting guests; unassigned orphans stay hidden.
   const style: React.CSSProperties = useMemo(
     () =>
-      anchorName
-        ? {
-            position: 'absolute',
-            positionAnchor: anchorName,
-            top: `anchor(${anchorName} top)`,
-            left: `anchor(${anchorName} left)`,
-            width: `anchor-size(${anchorName} width)`,
-            height: `anchor-size(${anchorName} height)`,
-            display: isPaintable ? 'flex' : 'none',
-            pointerEvents: isActive ? 'auto' : 'none',
-            opacity: isActive ? 1 : 0
-          }
-        : {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: 0,
-            height: 0,
-            display: 'none',
-            pointerEvents: 'none'
-          },
-    [anchorName, isActive, isPaintable]
+      applyTestScreenFullscreen(
+        anchorName
+          ? {
+              position: 'absolute',
+              positionAnchor: anchorName,
+              top: `anchor(${anchorName} top)`,
+              left: `anchor(${anchorName} left)`,
+              width: `anchor-size(${anchorName} width)`,
+              height: `anchor-size(${anchorName} height)`,
+              display: isPaintable ? 'flex' : 'none',
+              pointerEvents: isActive ? 'auto' : 'none',
+              opacity: isActive ? 1 : 0
+            }
+          : {
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: 0,
+              height: 0,
+              display: 'none',
+              pointerEvents: 'none'
+            },
+        isFullscreen
+      ),
+    [anchorName, isActive, isPaintable, isFullscreen]
   )
   const handleFocus = useCallback(() => {
     if (groupId !== undefined && onFocusOwningGroup) {

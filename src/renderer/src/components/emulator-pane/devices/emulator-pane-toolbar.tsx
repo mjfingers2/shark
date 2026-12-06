@@ -17,6 +17,8 @@ type EmulatorPaneToolbarProps = {
   onShutdown: () => void
   onHome: () => void
   onRotate: () => void
+  /** Shark: the test screen's full-screen button at the right end. */
+  trailing?: React.ReactNode
 }
 
 export function EmulatorPaneToolbar({
@@ -29,7 +31,8 @@ export function EmulatorPaneToolbar({
   onAttach,
   onShutdown,
   onHome,
-  onRotate
+  onRotate,
+  trailing
 }: EmulatorPaneToolbarProps) {
   const t = useTranslate()
   // Show preview/control connection state rather than CoreSimulator boot state.
@@ -144,6 +147,7 @@ export function EmulatorPaneToolbar({
             : t('auto.components.emulator.pane.emulator.pane.toolbar.81b3571a07', 'Connect')}
         </Button>
       )}
+      {trailing}
     </div>
   )
 }

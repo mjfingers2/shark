@@ -1,4 +1,10 @@
-import type { Dispatch, ReactNode, RefObject, SetStateAction } from 'react'
+import {
+  useEffect,
+  type Dispatch,
+  type ReactNode,
+  type RefObject,
+  type SetStateAction
+} from 'react'
 import {
   ActivityIndicator,
   Image,
@@ -10,7 +16,18 @@ import {
   type ViewStyle,
   type HostInstance
 } from 'react-native'
-import { ArrowUp, ChevronLeft, ChevronRight, RefreshCw } from 'lucide-react-native'
+import {
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  Maximize2,
+  Minimize2,
+  RefreshCw
+} from 'lucide-react-native'
+import {
+  setMobileBrowserFullscreen,
+  useMobileBrowserFullscreen
+} from '../../test-screen/mobile-browser-fullscreen'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { colors, pressedStyle } from '../../theme/mobile-theme'
 import { useMobileColorScheme } from '../../theme/use-mobile-color-scheme'
@@ -122,6 +139,9 @@ export function MobileBrowserPaneView(props: MobileBrowserPaneViewProps) {
     viewportOverlay,
     zoom
   } = props
+  const isFullscreen = useMobileBrowserFullscreen()
+  // Leaving the browser tab must give the session its header back.
+  useEffect(() => () => setMobileBrowserFullscreen(false), [])
   return (
     <View ref={setRootViewRef} style={styles.root}>
       <View style={styles.toolbar}>
@@ -163,6 +183,20 @@ export function MobileBrowserPaneView(props: MobileBrowserPaneViewProps) {
           value={browserViewMode}
           onChange={selectBrowserViewMode}
         />
+        <MobileBrowserToolbarIconButton
+          label={
+            isFullscreen
+              ? t('shark.testScreen.exitFullscreen', 'Exit full screen')
+              : t('shark.testScreen.fullscreen', 'Full screen')
+          }
+          onPress={() => setMobileBrowserFullscreen(!isFullscreen)}
+        >
+          {isFullscreen ? (
+            <Minimize2 size={15} color={buttonColor(true)} />
+          ) : (
+            <Maximize2 size={15} color={buttonColor(true)} />
+          )}
+        </MobileBrowserToolbarIconButton>
       </View>
 
       <View

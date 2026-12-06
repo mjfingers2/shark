@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Platform } from 'react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { getRepoIdFromWorktreeId } from '../../../src/shared/worktree/id'
@@ -20,9 +21,16 @@ import type { MobileSessionController } from './use-mobile-session-controller'
 import { useMobileAllowAutoCloseActions } from './tabs/mobile-worker-auto-close'
 import { MobileAgentSessionTabActionSheet } from './tabs/MobileAgentSessionTabActionSheet'
 import { MobileNewTabSheet } from './tabs/MobileNewTabSheet'
+import { MobileTestScreenSheet } from '../test-screen/MobileTestScreenSheet'
+import {
+  MobileTestScreenViewer,
+  type MobileTestScreenTarget
+} from '../test-screen/MobileTestScreenViewer'
 
 export function MobileSessionSheets({ controller }: { controller: MobileSessionController }) {
   const t = useMobileTranslation()
+  const [showTestScreenSheet, setShowTestScreenSheet] = useState(false)
+  const [testScreenTarget, setTestScreenTarget] = useState<MobileTestScreenTarget | null>(null)
   const terminalWorkerActions = useMobileAllowAutoCloseActions(
     controller.client,
     controller.actionTarget && { terminal: controller.actionTarget.handle }
@@ -125,12 +133,21 @@ export function MobileSessionSheets({ controller }: { controller: MobileSessionC
         // Why: browser/markdown creation resolve a real worktree on the host
         // (browser.tabCreate, files.createFile); the floating sentinel is
         // terminal-only over RPC, so those options hide there.
-        canCreateBrowser={!isFloatingWorkspaceRoute}
         canCreateMarkdownNote={!isFloatingWorkspaceRoute && onPairedHost}
         onClose={() => setShowCreateTabDrawer(false)}
         onCreateAgent={(agent) => void handleCreateTerminal(agent)}
         onCreateTerminal={() => void handleCreateTerminal()}
-        onCreateBrowser={() => {
+        onOpenTestScreen={() => setShowTestScreenSheet(true)}
+        onCreateMarkdownNote={() => void handleCreateMarkdownNote()}
+      />
+      <MobileTestScreenSheet
+        visible={showTestScreenSheet}
+        client={client}
+        worktreeId={worktreeId}
+        // Why: browser.tabCreate resolves a real worktree; the floating sentinel has none.
+        canOpenWeb={!isFloatingWorkspaceRoute}
+        onClose={() => setShowTestScreenSheet(false)}
+        onOpenWeb={() => {
           if (browserScreencastSupported !== true) {
             showToast(
               t(
@@ -143,7 +160,13 @@ export function MobileSessionSheets({ controller }: { controller: MobileSessionC
           }
           setShowCreateBrowserModal(true)
         }}
-        onCreateMarkdownNote={() => void handleCreateMarkdownNote()}
+        onOpenScreen={setTestScreenTarget}
+      />
+      <MobileTestScreenViewer
+        client={client}
+        worktreeId={worktreeId}
+        target={testScreenTarget}
+        onClose={() => setTestScreenTarget(null)}
       />
       <ActionSheetModal
         visible={pendingDiffNotesDelivery !== null}

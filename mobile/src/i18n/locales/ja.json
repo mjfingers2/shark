@@ -2430,7 +2430,6 @@
       "openingWorkspace": "ワークスペースを開いています…"
     },
     "sheets": {
-      "browser": "ブラウザ",
       "browserUpdateRequired": "モバイルでのブラウザストリーミングにはデスクトップの更新が必要です。",
       "chat": "チャット",
       "copyAllAndLeave": "すべてコピーして戻る",

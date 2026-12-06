@@ -1,6 +1,8 @@
 import { emulatorOpeningMessage } from './session/emulator-opening-message'
 import type { Tab } from '../../../../shared/tab-types'
 import { EmulatorPaneToolbar } from './devices/emulator-pane-toolbar'
+import { TestScreenFullscreenButton } from '@/components/test-screen/TestScreenFullscreenButton'
+import { TestScreenModeSwitch } from '@/components/test-screen/TestScreenModeSwitch'
 import { EmulatorDeviceFrame } from './frame/emulator-device-frame'
 import { MobileEmulatorAgentSetupGuideLayer } from './agent-setup/MobileEmulatorAgentSetupGuideLayer'
 import { useEmulatorPaneSession } from './session/use-emulator-pane-session'
@@ -71,6 +73,14 @@ export default function EmulatorPane({ tab, worktreeId, isActive = true }: Emula
         onShutdown={() => void shutdown(selectedUdid ?? undefined)}
         onHome={() => void sendButton('home')}
         onRotate={() => void sendRotate()}
+        trailing={
+          tab ? (
+            <>
+              <TestScreenModeSwitch worktreeId={worktreeId} tabId={tab.id} />
+              <TestScreenFullscreenButton screenKey={tab.id} />
+            </>
+          ) : null
+        }
       />
 
       {selectionRequired && (

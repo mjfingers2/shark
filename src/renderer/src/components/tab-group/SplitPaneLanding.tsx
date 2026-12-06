@@ -1,5 +1,14 @@
 import { useCallback, useRef, useState } from 'react'
-import { FilePlus, Globe, Smartphone, TerminalSquare } from 'lucide-react'
+import {
+  AppWindow,
+  ChevronDown,
+  ChevronRight,
+  FilePlus,
+  Globe,
+  MonitorSmartphone,
+  Smartphone,
+  TerminalSquare
+} from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '../../store/index'
@@ -16,6 +25,8 @@ import {
   ensureSimulatorTab,
   getSimulatorTabForWorktree
 } from '@/lib/simulator/tabs/ensure-simulator-tab'
+import { openMacAppTab } from '@/lib/mac-app/mac-app-tab'
+import { isMacOs } from '@/components/tab-bar/use-tab-bar-runtime-model'
 import { useFileListWorktree } from '@/store/workspaces/selection/use-selected-worktree'
 import { useMeasuredWidth } from '@/components/right-sidebar/layout/right-sidebar-measured-width'
 import { Button } from '@/components/ui/button'
@@ -30,6 +41,7 @@ import {
 import { LandingAgentResults, LandingDefaultAgentItem } from './split-pane-landing-agents'
 import { LandingFileResults } from './split-pane-landing-files'
 import { LandingItemShortcut, landingQueryMatches } from './split-pane-landing-item'
+import { arrangeTestScreenRows } from './split-pane-landing-test-screen'
 
 /** Fills an empty split pane so the user picks what opens there; each action creates into this group. */
 export function SplitPaneLanding({
@@ -51,6 +63,7 @@ export function SplitPaneLanding({
   const [agentPickerOpen, setAgentPickerOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const [query, setQuery] = useState('')
+  const [testScreenOpen, setTestScreenOpen] = useState(false)
   // Why: a highlight the user moved since the last query is their choice; late results must not take it back.
   const highlightMovedRef = useRef(false)
   // Why: the full placeholder clips once a narrow card is focused; a placeholder can't follow a container query, so measure.
@@ -109,42 +122,78 @@ export function SplitPaneLanding({
     )
   }
 
-  const actions: LandingAction[] = [
-    {
-      id: 'terminal',
-      icon: TerminalSquare,
-      label: t('components.tabGroup.splitPaneLanding.terminal', 'Terminal'),
-      shortcut: terminalShortcut,
-      onSelect: openTerminal
-    },
+  const openMacApp = (): void => {
+    openMacAppTab(worktreeId, groupId)
+  }
+
+  // Shark: web, iPhone and Mac app share one "Test Screen" row; choosing it shows the three.
+  const testScreenChoiceRows: (LandingAction | null)[] = [
     browserEnabled
       ? {
-          id: 'browser',
+          id: 'test-screen-web',
           icon: Globe,
-          label: t('components.tabGroup.splitPaneLanding.browser', 'Browser'),
+          label: t('shark.testScreen.web', 'Web'),
           shortcut: browserShortcut,
-          onSelect: openBrowser
+          onSelect: openBrowser,
+          nested: true
         }
       : null,
-    {
-      id: 'markdown',
-      icon: FilePlus,
-      label: t('components.tabGroup.splitPaneLanding.markdown', 'Markdown'),
-      shortcut: markdownShortcut,
-      onSelect: openMarkdown
-    },
     emulatorEnabled
       ? {
-          id: 'emulator',
+          id: 'test-screen-phone',
           icon: Smartphone,
-          label: t('components.tabGroup.splitPaneLanding.mobileEmulator', 'Mobile emulator'),
+          label: t('shark.testScreen.phone', 'iPhone'),
           shortcut: emulatorShortcut,
-          onSelect: openEmulator
+          onSelect: openEmulator,
+          nested: true
+        }
+      : null,
+    isMacOs
+      ? {
+          id: 'test-screen-mac-app',
+          icon: AppWindow,
+          label: t('shark.testScreen.macApp', 'Mac app'),
+          shortcut: null,
+          onSelect: openMacApp,
+          nested: true
         }
       : null
-  ].filter(
-    (action): action is LandingAction => action !== null && landingQueryMatches(action.label, query)
+  ]
+  const testScreenChoices = testScreenChoiceRows.filter(
+    (action): action is LandingAction => action !== null
   )
+  const testScreenRow: LandingAction = {
+    id: 'test-screen',
+    icon: MonitorSmartphone,
+    label: t('shark.testScreen.menu', 'Test Screen'),
+    shortcut: null,
+    trailingIcon: testScreenOpen ? ChevronDown : ChevronRight,
+    onSelect: () => {
+      setTestScreenOpen(!testScreenOpen)
+      if (!testScreenOpen && testScreenChoices[0]) {
+        changeSelected(testScreenChoices[0].id)
+      }
+    }
+  }
+  const terminalAction: LandingAction = {
+    id: 'terminal',
+    icon: TerminalSquare,
+    label: t('components.tabGroup.splitPaneLanding.terminal', 'Terminal'),
+    shortcut: terminalShortcut,
+    onSelect: openTerminal
+  }
+  const markdownAction: LandingAction = {
+    id: 'markdown',
+    icon: FilePlus,
+    label: t('components.tabGroup.splitPaneLanding.markdown', 'Markdown'),
+    shortcut: markdownShortcut,
+    onSelect: openMarkdown
+  }
+  const actions: LandingAction[] = [
+    ...[terminalAction].filter((action) => landingQueryMatches(action.label, query)),
+    ...arrangeTestScreenRows(testScreenRow, testScreenChoices, { open: testScreenOpen, query }),
+    ...[markdownAction].filter((action) => landingQueryMatches(action.label, query))
+  ]
   const searching = query.trim() !== ''
   const searchLabel = t(
     'components.tabGroup.splitPaneLanding.searchAgentsAndFiles',
@@ -235,6 +284,8 @@ export function SplitPaneLanding({
             />
             <CommandList
               ref={listRef}
+              // Shark: the card's list is five rows tall; grow it so all three test screen choices show.
+              className={testScreenOpen && !searching ? 'h-auto!' : undefined}
               onPointerMoveCapture={() => {
                 selectionDuringGestureRef.current = selected
               }}
@@ -273,9 +324,14 @@ export function SplitPaneLanding({
                       selection="palette"
                       onSelect={action.onSelect}
                     >
-                      <action.icon className="text-muted-foreground" />
+                      <action.icon
+                        className={`text-muted-foreground${action.nested && !searching ? ' ml-5' : ''}`}
+                      />
                       <span className="min-w-0 flex-1 truncate">{action.label}</span>
                       <LandingItemShortcut label={action.shortcut} />
+                      {action.trailingIcon ? (
+                        <action.trailingIcon className="text-muted-foreground" />
+                      ) : null}
                     </CommandItem>
                   ))}
                 </CommandGroup>
@@ -314,6 +370,9 @@ type LandingAction = {
   label: string
   shortcut: string | null
   onSelect: () => void
+  /** Shark: a choice shown under the Test Screen row. */
+  nested?: boolean
+  trailingIcon?: LucideIcon
 }
 
 function listHasRow(list: HTMLElement | null, value: string): boolean {

@@ -2504,7 +2504,6 @@
       "openingWorkspace": "Ouverture de l'espace de travail"
     },
     "sheets": {
-      "browser": "Navigateur",
       "browserUpdateRequired": "Mettez à jour Shark sur l'ordinateur pour diffuser le navigateur sur mobile",
       "chat": "Chat",
       "copyAllAndLeave": "Tout copier et quitter",

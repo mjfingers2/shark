@@ -14,6 +14,8 @@ import { BrowserChromeToolbar } from './toolbar/browser-chrome-toolbar'
 import { BrowserPasswordSaveButton } from '../passwords/BrowserPasswordSaveButton'
 import { BrowserReloadControl } from './toolbar/browser-reload-control'
 import { BrowserToolbarMenu } from './toolbar/BrowserToolbarMenu'
+import { TestScreenFullscreenButton } from '@/components/test-screen/TestScreenFullscreenButton'
+import { TestScreenModeSwitch } from '@/components/test-screen/TestScreenModeSwitch'
 import {
   BrowserExtensionToolbar,
   BrowserExtensionsMenuSub
@@ -275,6 +277,12 @@ export function BrowserPageToolbar({
         canShowDiscoveryHint: isActive
       }}
       notes={notes}
+      trailingControl={
+        <>
+          <TestScreenModeSwitch worktreeId={worktreeId} browserWorkspaceId={workspaceId} />
+          <TestScreenFullscreenButton screenKey={workspaceId} />
+        </>
+      }
       overflowMenu={(overflow) => (
         <BrowserToolbarMenu
           extensionDiscoveryTarget={extensionDiscoveryTarget}

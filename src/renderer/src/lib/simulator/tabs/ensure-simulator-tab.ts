@@ -20,6 +20,7 @@ import {
 } from './simulator-tab-layout-owner'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { SIMULATOR_DEFAULT_TAB_LABEL } from './simulator-tab-label'
+import { isMacAppTab } from '../../mac-app/mac-app-tab-id'
 
 type EnsureSimulatorTabOptions = {
   targetGroupId?: string
@@ -72,7 +73,7 @@ export function getSimulatorTabForWorktree(
     activeExecutionHostId ? isExecutionHostAliasForWorktree(activeExecutionHostId, worktree) : false
   )
   const simulatorTabs = (state.unifiedTabsByWorktree[worktreeId] ?? []).filter(
-    (tab) => tab.contentType === 'simulator'
+    (tab) => tab.contentType === 'simulator' && !isMacAppTab(tab)
   )
   if (worktrees.length === 0) {
     if (executionHostId) {

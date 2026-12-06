@@ -280,3 +280,31 @@ describe('SplitPaneLanding late results', () => {
     })
   })
 })
+
+describe('SplitPaneLanding test screen', () => {
+  const rows = (): string[] =>
+    Array.from(document.querySelectorAll('[cmdk-item]')).map(
+      (row) => row.getAttribute('data-value') ?? ''
+    )
+
+  it('offers one Test Screen row in place of Browser and Mobile emulator, and shows the choices when picked', () => {
+    render()
+    expect(rows()).toContain('test-screen')
+    expect(rows()).not.toContain('browser')
+    expect(rows()).not.toContain('emulator')
+    expect(rows().some((value) => value.startsWith('test-screen-'))).toBe(false)
+
+    act(() => {
+      fireEvent.click(document.querySelector('[cmdk-item][data-value="test-screen"]')!)
+    })
+    const choices = rows().filter((value) => value.startsWith('test-screen-'))
+    expect(choices.length).toBeGreaterThan(0)
+    expect(
+      choices.every((value) =>
+        ['test-screen-web', 'test-screen-phone', 'test-screen-mac-app'].includes(value)
+      )
+    ).toBe(true)
+    // The first choice is ready for Enter.
+    expect(highlighted()).toBe(choices[0])
+  })
+})

@@ -1,4 +1,5 @@
 import type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
+import { openMacAppTab } from '@/lib/mac-app/mac-app-tab'
 export type { TabBarCreateMenuController } from './tab-bar-create-menu-contract'
 import { useAgentLaunchPickerInventorySource } from '../agent/use-agent-launch-picker-inventory'
 import type { AgentPickerEntry } from '../../../../shared/agent-launch/picker/agent-launch-picker'
@@ -18,6 +19,7 @@ import type {
   getProjectRuntimeShellMenuMode,
   resolveWindowsPowerShellImplementationSetting
 } from './use-tab-bar-runtime-model'
+import { isMacOs } from './use-tab-bar-runtime-model'
 const NEW_TAB_MENU_TERMINAL_FOCUS_RETRY_MS = 50
 const NEW_TAB_MENU_TERMINAL_FOCUS_TIMEOUT_MS = 5000
 export function useTabBarCreateMenuController({
@@ -167,7 +169,8 @@ export function useTabBarCreateMenuController({
           mobileEmulatorEnabled &&
           mobileEmulatorCreationEnabled &&
           Boolean(onNewSimulatorTab),
-        simulatorIsGoTo: workspaceHasSimulatorTab
+        simulatorIsGoTo: workspaceHasSimulatorTab,
+        hasMacApp: !terminalOnly && isMacOs
       }),
     [
       mobileEmulatorEnabled,
@@ -212,6 +215,9 @@ export function useTabBarCreateMenuController({
       case 'new-simulator':
       case 'go-to-simulator':
         onNewSimulatorTab?.()
+        break
+      case 'new-mac-app':
+        openMacAppTab(worktreeId, resolvedGroupId)
         break
       case 'new-plugin-file': // usePluginNewFileMenuOptions handles these first.
     }

@@ -2436,7 +2436,6 @@
       "openingWorkspace": "正在打开工作区"
     },
     "sheets": {
-      "browser": "浏览器",
       "browserUpdateRequired": "使用移动端浏览器串流需更新桌面应用",
       "chat": "聊天",
       "copyAllAndLeave": "全部复制并离开",

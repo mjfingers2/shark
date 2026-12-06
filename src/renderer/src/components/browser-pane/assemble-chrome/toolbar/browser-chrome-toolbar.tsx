@@ -46,6 +46,7 @@ export function BrowserChromeToolbar({
   notes,
   shareControl,
   overflowMenu,
+  trailingControl,
   closeTabOwner,
   showTourAnchors = false,
   pinAnnotateLabel = false
@@ -67,6 +68,8 @@ export function BrowserChromeToolbar({
   /** Share beside a document chip, which can't hold a nested button the way the address field does. */
   shareControl?: React.ReactNode
   overflowMenu: (props: BrowserChromeOverflowMenuProps) => React.ReactNode
+  /** Shark: the test screen's full-screen button, kept at the row's right end. */
+  trailingControl?: React.ReactNode
   /** The page whose tab the toolbar X closes in a floating split, where the panel's one tab row may be showing another split. */
   closeTabOwner: { worktreeId: string; browserPageId: string }
   /** Only the browsing pane anchors the contextual tour; a second anchor would steal its steps. */
@@ -128,6 +131,7 @@ export function BrowserChromeToolbar({
           onMenuCloseAutoFocus
         })}
       </span>
+      {trailingControl}
       {closeTab ? (
         <>
           <span className="mx-0.5 h-4 w-px shrink-0 bg-border" aria-hidden />

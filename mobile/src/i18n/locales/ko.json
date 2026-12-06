@@ -2477,7 +2477,6 @@
       "openingWorkspace": "워크스페이스 여는 중"
     },
     "sheets": {
-      "browser": "브라우저",
       "browserUpdateRequired": "모바일 브라우저 스트리밍을 사용하려면 데스크톱 업데이트가 필요합니다.",
       "chat": "채팅",
       "copyAllAndLeave": "모두 복사 후 나가기",
@@ -4349,6 +4348,21 @@
       "thisDevice": "이 기기",
       "floatingSidebar": "플로팅 사이드바",
       "floatingSidebarFooter": "넓은 화면에서 왼쪽 목록을 접었다 펼 수 있는 둥근 유리 카드로 보여 줘요. 끄면 예전처럼 가장자리에 붙어요."
+    },
+    "testScreen": {
+      "menu": "테스트 화면",
+      "web": "웹",
+      "phone": "아이폰",
+      "macApp": "맥 앱",
+      "fullscreen": "전체화면",
+      "exitFullscreen": "전체화면 끝내기",
+      "close": "닫기",
+      "home": "홈",
+      "send": "보내기",
+      "typeHint": "앱에 글자 입력",
+      "connecting": "화면을 불러오는 중…",
+      "openOnComputer": "아이폰이나 맥 앱을 여기서 테스트하려면, 먼저 컴퓨터의 Shark 에서 여세요 (+ → 테스트 화면).",
+      "updateComputer": "컴퓨터의 Shark 를 업데이트하면 아이폰·맥 앱 화면을 여기서 볼 수 있어요."
     }
   },
   "browserShell": {

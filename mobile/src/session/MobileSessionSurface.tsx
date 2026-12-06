@@ -15,6 +15,7 @@ import { WorkspaceServerContext } from '../worktree/execution-hosts/workspace-se
 import { useSessionTitleCard } from './tabs/use-session-title-card'
 import { useDetailCardScope } from '../components/detail-cards/use-detail-card-scope'
 import { useShellSideRail } from '../layout/use-shell-side-rail'
+import { useMobileBrowserFullscreen } from '../test-screen/mobile-browser-fullscreen'
 
 export function MobileSessionSurface({ controller }: { controller: MobileSessionController }) {
   useMobileColorScheme()
@@ -23,6 +24,7 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
   const server = useContext(WorkspaceServerContext)
   const layout = useResponsiveLayout()
   const sideRail = useShellSideRail()
+  const browserFullscreen = useMobileBrowserFullscreen()
   const hasTabs = controller.visibleTabs.length > 0
   const besideTabs = (layout.isLandscapePhone || sideRail) && hasTabs
   const titleVisible =
@@ -57,8 +59,12 @@ export function MobileSessionSurface({ controller }: { controller: MobileSession
   return (
     <View ref={setMobileSessionRootRef} style={styles.container}>
       <View style={styles.kavInner}>
-        <MobileSessionHeader controller={controller} details={details} />
-        <MobileWorkerAutoCloseStrip controller={controller} />
+        {browserFullscreen ? null : (
+          <>
+            <MobileSessionHeader controller={controller} details={details} />
+            <MobileWorkerAutoCloseStrip controller={controller} />
+          </>
+        )}
         <MobileSessionContentRow controller={controller} />
       </View>
       <AnchoredDetailCardLayer

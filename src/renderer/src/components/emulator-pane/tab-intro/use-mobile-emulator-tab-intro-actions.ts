@@ -3,12 +3,13 @@ import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import { showMobileEmulatorHiddenToast } from './mobile-emulator-hidden-toast'
 import { translate } from '@/i18n/i18n'
+import { isMacAppTab } from '@/lib/mac-app/mac-app-tab-id'
 
 function closeAllSimulatorTabs(): void {
   const state = useAppStore.getState()
   for (const tabs of Object.values(state.unifiedTabsByWorktree)) {
     for (const tab of tabs) {
-      if (tab.contentType === 'simulator') {
+      if (tab.contentType === 'simulator' && !isMacAppTab(tab)) {
         state.closeUnifiedTab(tab.id)
       }
     }

@@ -1,7 +1,22 @@
 import React from 'react'
-import { FilePlus, FileText, Globe, Smartphone, TerminalSquare } from 'lucide-react'
+import {
+  AppWindow,
+  FilePlus,
+  FileText,
+  Globe,
+  MonitorSmartphone,
+  Smartphone,
+  TerminalSquare
+} from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { DropdownMenuItem, DropdownMenuShortcut } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenuItem,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
+} from '@/components/ui/dropdown-menu'
+import { openMacAppTab } from '@/lib/mac-app/mac-app-tab'
 import { MobileEmulatorTabIntroCallout } from '../emulator-pane/tab-intro/MobileEmulatorTabIntroCallout'
 import { ShellIcon } from './shell-icons'
 import { useAppStore } from '@/store'
@@ -105,38 +120,43 @@ export function TabBarStaticCreateMenu({
         <DropdownMenuShortcut>{newTerminalShortcut}</DropdownMenuShortcut>
       </DropdownMenuItem>
     )
-  const newBrowserMenuItem =
-    !terminalOnly && managedBrowserCreationEnabled ? (
-      <DropdownMenuItem
-        onSelect={onNewBrowserTab}
-        className="gap-2 rounded-[7px] px-2 py-1.5 text-[12px] leading-5 font-medium"
-      >
-        <Globe className="size-4 text-muted-foreground" />
-        {t('auto.components.tab.bar.TabBar.4833fb2cbe', 'New Browser Tab')}
-        <DropdownMenuShortcut>{newBrowserShortcut}</DropdownMenuShortcut>
-      </DropdownMenuItem>
-    ) : null
-  const newSimulatorMenuItem =
-    !terminalOnly && mobileEmulatorEnabled && mobileEmulatorCreationEnabled && onNewSimulatorTab ? (
-      workspaceHasSimulatorTab ? (
-        <DropdownMenuItem
-          onSelect={onNewSimulatorTab}
-          className="gap-2 rounded-[7px] px-2 py-1.5 text-[12px] leading-5 font-medium"
-        >
-          <Smartphone className="size-4 text-muted-foreground" />
-          {t('auto.components.tab.bar.TabBar.b426bb2615', 'Go to Mobile Emulator')}
-          <DropdownMenuShortcut>{newSimulatorShortcut}</DropdownMenuShortcut>
-        </DropdownMenuItem>
-      ) : (
-        <DropdownMenuItem
-          onSelect={onNewSimulatorTab}
-          className="gap-2 rounded-[7px] px-2 py-1.5 text-[12px] leading-5 font-medium"
-        >
-          <Smartphone className="size-4 text-muted-foreground" />
-          {t('auto.components.tab.bar.TabBar.fd2b42aaa3', 'New Mobile Emulator')}
-          <DropdownMenuShortcut>{newSimulatorShortcut}</DropdownMenuShortcut>
-        </DropdownMenuItem>
-      )
+  const canOpenWeb = !terminalOnly && managedBrowserCreationEnabled
+  const canOpenPhone =
+    !terminalOnly && mobileEmulatorEnabled && mobileEmulatorCreationEnabled && onNewSimulatorTab
+  const canOpenMacApp = !terminalOnly && isMacOs
+  // Shark: web, iPhone and Mac app test screens share one + menu entry.
+  const testScreenMenuItem =
+    canOpenWeb || canOpenPhone || canOpenMacApp ? (
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <MonitorSmartphone className="size-4 text-muted-foreground" />
+          {t('shark.testScreen.menu', 'Test Screen')}
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="w-52">
+          {canOpenWeb ? (
+            <DropdownMenuItem onSelect={onNewBrowserTab}>
+              <Globe className="size-4 text-muted-foreground" />
+              {t('shark.testScreen.web', 'Web')}
+              <DropdownMenuShortcut>{newBrowserShortcut}</DropdownMenuShortcut>
+            </DropdownMenuItem>
+          ) : null}
+          {canOpenPhone ? (
+            <DropdownMenuItem onSelect={onNewSimulatorTab}>
+              <Smartphone className="size-4 text-muted-foreground" />
+              {workspaceHasSimulatorTab
+                ? t('shark.testScreen.goToPhone', 'Go to iPhone')
+                : t('shark.testScreen.phone', 'iPhone')}
+              <DropdownMenuShortcut>{newSimulatorShortcut}</DropdownMenuShortcut>
+            </DropdownMenuItem>
+          ) : null}
+          {canOpenMacApp ? (
+            <DropdownMenuItem onSelect={() => openMacAppTab(props.worktreeId, groupId)}>
+              <AppWindow className="size-4 text-muted-foreground" />
+              {t('shark.testScreen.macApp', 'Mac app')}
+            </DropdownMenuItem>
+          ) : null}
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
     ) : null
   const newMarkdownMenuItem =
     !terminalOnly && onNewFileTab ? (
@@ -198,18 +218,16 @@ export function TabBarStaticCreateMenu({
       {pluginNewFileMenuItems}
       {openMarkdownMenuItem}
       {defaultTerminalMenuItems}
-      {newBrowserMenuItem}
-      {newSimulatorMenuItem}
+      {testScreenMenuItem}
       {mobileEmulatorIntroMenuBlock}
     </>
   ) : (
     <>
       {defaultTerminalMenuItems}
-      {newBrowserMenuItem}
+      {testScreenMenuItem}
       {newMarkdownMenuItem}
       {pluginNewFileMenuItems}
       {openMarkdownMenuItem}
-      {newSimulatorMenuItem}
       {mobileEmulatorIntroMenuBlock}
     </>
   )

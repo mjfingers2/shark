@@ -5336,6 +5336,46 @@ private func writeAll(_ data: Data, to fd: Int32) -> Bool {
     }
 }
 
+// Shark: macOS checks privacy permissions against the "responsible" app. Spawned by Orca's
+// sidecar, this helper would be judged as Orca.app, so the Accessibility and Screen Recording
+// the user grants to this helper never apply. Re-exec once (same pid) disclaiming that link.
+@_silgen_name("responsibility_spawnattrs_setdisclaim")
+private func responsibility_spawnattrs_setdisclaim(
+    _ attrs: UnsafeMutablePointer<posix_spawnattr_t?>,
+    _ disclaim: Int32
+) -> Int32
+
+private let disclaimedEnvironmentKey = "ORCA_COMPUTER_USE_DISCLAIMED"
+
+private func execDisclaimingResponsibility() {
+    guard getenv(disclaimedEnvironmentKey) == nil,
+          let executablePath = Bundle.main.executablePath ?? CommandLine.arguments.first
+    else {
+        return
+    }
+    setenv(disclaimedEnvironmentKey, "1", 1)
+    var attributes: posix_spawnattr_t?
+    guard posix_spawnattr_init(&attributes) == 0 else {
+        return
+    }
+    defer { posix_spawnattr_destroy(&attributes) }
+    guard responsibility_spawnattrs_setdisclaim(&attributes, 1) == 0,
+          posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_SETEXEC)) == 0
+    else {
+        return
+    }
+    var argv: [UnsafeMutablePointer<CChar>?] = CommandLine.arguments.map { strdup($0) } + [nil]
+    var pid: pid_t = 0
+    // Only returns on failure; the helper then keeps running with the inherited permissions.
+    let result = posix_spawn(&pid, executablePath, nil, &attributes, &argv, environ)
+    fputs("orca-computer-use-macos: could not disclaim responsibility (\(result))\n", stderr)
+    argv.forEach { free($0) }
+}
+
+if ["--agent", "--permission-status"].contains(CommandLine.arguments.dropFirst().first) {
+    execDisclaimingResponsibility()
+}
+
 let arguments = Array(CommandLine.arguments.dropFirst())
 let permissionLocale = arguments.firstIndex(of: "--locale").flatMap { index -> String? in
     let valueIndex = index + 1

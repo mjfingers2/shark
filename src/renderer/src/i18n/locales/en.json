@@ -22744,12 +22744,10 @@
     "tabGroup": {
       "splitPaneLanding": {
         "agents": "Agents",
-        "browser": "Browser",
         "chooseAgent": "Choose agent",
         "closePane": "Close pane",
         "files": "Files",
         "markdown": "Markdown",
-        "mobileEmulator": "Mobile emulator",
         "new": "New",
         "newAgent": "New Agent",
         "newNamedAgent": "New {{agent}} agent",
@@ -25869,6 +25867,26 @@
       "description": "Pick a recent folder or open another one.",
       "descriptionEmpty": "Open a folder to start.",
       "pickOther": "Open another folder"
+    },
+    "testScreen": {
+      "menu": "Test Screen",
+      "web": "Web",
+      "phone": "iPhone",
+      "goToPhone": "Go to iPhone",
+      "macApp": "Mac app",
+      "newMacApp": "New Mac App Test Screen",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen (Esc)",
+      "pickApp": "Which Mac app do you want to test?",
+      "pickAppHint": "Start your app first (for example with ./build.sh), then pick it here.",
+      "reloadApps": "Reload the app list",
+      "loadingApps": "Looking for running apps…",
+      "otherApp": "Other app",
+      "permission": "To see and click the app, turn on Accessibility and Screen Recording for Orca Computer Use in macOS settings.",
+      "permissionAccessibility": "Turn on Accessibility",
+      "permissionScreen": "Turn on Screen Recording",
+      "appGone": "This app has no open window. Start it again or pick another app.",
+      "connecting": "Showing the app…"
     }
   }
 }

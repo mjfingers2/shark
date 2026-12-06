@@ -3,6 +3,12 @@ import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store'
 import type { Tab, TabGroup } from '../../../../shared/tab-types'
 import EmulatorPane from './EmulatorPane'
+import MacAppPane from '../mac-app-pane/MacAppPane'
+import { isMacAppTab } from '@/lib/mac-app/mac-app-tab-id'
+import {
+  applyTestScreenFullscreen,
+  useTestScreenFullscreen
+} from '@/lib/test-screen/test-screen-fullscreen'
 import { tabGroupBodyAnchorName } from '../tab-group/tab-group-body-anchor'
 
 const EMPTY_UNIFIED_TABS: readonly Tab[] = []
@@ -22,22 +28,26 @@ const SimulatorOverlaySlot = memo(function SimulatorOverlaySlot({
   onFocusOwningGroup
 }: SimulatorOverlaySlotProps): React.JSX.Element {
   const anchorName = groupId !== undefined ? tabGroupBodyAnchorName(groupId) : undefined
+  const isFullscreen = useTestScreenFullscreen(tab.id) && isActive
   const style: React.CSSProperties = useMemo(
     () =>
-      anchorName
-        ? {
-            position: 'absolute',
-            positionAnchor: anchorName,
-            top: `anchor(${anchorName} top)`,
-            left: `anchor(${anchorName} left)`,
-            width: `anchor-size(${anchorName} width)`,
-            height: `anchor-size(${anchorName} height)`,
-            zIndex: isActive ? 2 : 1,
-            visibility: isActive ? 'visible' : 'hidden',
-            pointerEvents: isActive ? 'auto' : 'none'
-          }
-        : { display: 'none' },
-    [anchorName, isActive]
+      applyTestScreenFullscreen(
+        anchorName
+          ? {
+              position: 'absolute',
+              positionAnchor: anchorName,
+              top: `anchor(${anchorName} top)`,
+              left: `anchor(${anchorName} left)`,
+              width: `anchor-size(${anchorName} width)`,
+              height: `anchor-size(${anchorName} height)`,
+              zIndex: isActive ? 2 : 1,
+              visibility: isActive ? 'visible' : 'hidden',
+              pointerEvents: isActive ? 'auto' : 'none'
+            }
+          : { display: 'none' },
+        isFullscreen
+      ),
+    [anchorName, isActive, isFullscreen]
   )
 
   return (
@@ -50,7 +60,11 @@ const SimulatorOverlaySlot = memo(function SimulatorOverlaySlot({
         }
       }}
     >
-      <EmulatorPane tab={tab} worktreeId={tab.worktreeId} isActive={isActive} />
+      {isMacAppTab(tab) ? (
+        <MacAppPane tab={tab} isActive={isActive} />
+      ) : (
+        <EmulatorPane tab={tab} worktreeId={tab.worktreeId} isActive={isActive} />
+      )}
     </div>
   )
 })

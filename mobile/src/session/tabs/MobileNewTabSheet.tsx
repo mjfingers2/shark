@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { FileText, Globe, SquareTerminal } from 'lucide-react-native'
+import { FileText, MonitorSmartphone, SquareTerminal } from 'lucide-react-native'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import {
   ActionSheetContent,
@@ -29,13 +29,12 @@ type Props = {
   agentOptions: readonly MobileNewTabAgentOption[]
   /** Loading, none, other-server or error; shown instead of the agent grid. */
   agentStatusRow: ActionSheetAction | null
-  canCreateBrowser: boolean
   canCreateMarkdownNote: boolean
   onClose: () => void
   onCreateAgent: (agent: TuiAgent) => void
   onCreateTerminal: () => void
-  /** Runs after the sheet has gone, so it may open another modal. */
-  onCreateBrowser: () => void
+  /** Shark: web, iPhone and Mac app test screens. Runs after the sheet has gone, so it may open another modal. */
+  onOpenTestScreen: () => void
   onCreateMarkdownNote: () => void
 }
 
@@ -44,12 +43,11 @@ export function MobileNewTabSheet({
   workspaceName,
   agentOptions,
   agentStatusRow,
-  canCreateBrowser,
   canCreateMarkdownNote,
   onClose,
   onCreateAgent,
   onCreateTerminal,
-  onCreateBrowser,
+  onOpenTestScreen,
   onCreateMarkdownNote
 }: Props) {
   useMobileColorScheme()
@@ -133,15 +131,13 @@ export function MobileNewTabSheet({
           leading={<SquareTerminal size={16} color={iconColor} />}
           onPress={() => closeAndRun(onCreateTerminal)}
         />
-        {canCreateBrowser ? (
-          <ListRow
-            key="browser"
-            title={t('session.sheets.browser', 'Browser')}
-            leading={<Globe size={16} color={iconColor} />}
-            navigates
-            onPress={() => closeThen(onCreateBrowser)}
-          />
-        ) : null}
+        <ListRow
+          key="testScreen"
+          title={t('shark.testScreen.menu', 'Test Screen')}
+          leading={<MonitorSmartphone size={16} color={iconColor} />}
+          navigates
+          onPress={() => closeThen(onOpenTestScreen)}
+        />
         {canCreateMarkdownNote ? (
           <ListRow
             key="markdownNote"

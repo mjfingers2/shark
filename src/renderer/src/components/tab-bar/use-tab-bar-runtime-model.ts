@@ -25,6 +25,7 @@ import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-reco
 import type { GitFileStatus } from '../../../../shared/git/status/git-status-types'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
 import type { Tab } from '../../../../shared/tab-types'
+import { isMacAppTab } from '@/lib/mac-app/mac-app-tab-id'
 import type { ProjectExecutionRuntimeResolution } from '../../../../shared/execution-host/project-execution-runtime'
 import type { AgentDetectionTarget } from '@/hooks/useDetectedAgents'
 
@@ -216,7 +217,7 @@ export function useTabBarRuntimeModel({
     [resolvedGroupId, unifiedTabs]
   )
   const workspaceHasSimulatorTab = useMemo(
-    () => unifiedTabs.some((tab) => tab.contentType === 'simulator'),
+    () => unifiedTabs.some((tab) => tab.contentType === 'simulator' && !isMacAppTab(tab)),
     [unifiedTabs]
   )
   const [managedBrowserCreationEnabled, mobileEmulatorCreationEnabled] = useAppStore(
