@@ -330,7 +330,8 @@ export function NativeChatResolvedView({
       onContextMenuCapture={contextMenu.onContextMenuCapture}
       className={cn(
         NATIVE_CHAT_APPEARANCE_ROOT_CLASS,
-        'flex h-full min-h-0 w-full flex-col focus:outline-none'
+        // Shark: clear floating sidebar cards while the chat canvas runs on beneath them.
+        'flex h-full min-h-0 w-full flex-col pl-[var(--shark-floating-inset,0px)] pr-[var(--shark-floating-inset-right,0px)] focus:outline-none'
       )}
       style={appearanceStyle}
       data-native-chat-scheme={appearanceStyle.colorScheme}

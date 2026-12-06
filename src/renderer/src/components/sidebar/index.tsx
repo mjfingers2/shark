@@ -188,6 +188,7 @@ function Sidebar({
       <div className="relative flex min-h-0 flex-shrink-0 scrollbar-sleek-parent">
         <div
           ref={sidebarRef}
+          data-floating-sidebar-card={sidebarLayout === 'floating' ? '' : undefined}
           className={cn(
             'relative min-h-0 flex-shrink-0 flex flex-col overflow-hidden',
             getSidebarCardClassName(sidebarLayout, sidebarOpen, isResizing)

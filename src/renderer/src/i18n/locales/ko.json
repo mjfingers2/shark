@@ -7012,10 +7012,11 @@
             "fcc653abee": "왼쪽 사이드바 모양",
             "df205a675e": "색조 강도",
             "ba1d9a0607": "사이드바 색조",
-            "layout": "왼쪽 사이드바 배치",
-            "layoutDescription": "왼쪽 사이드바를 둥근 유리 카드처럼 띄우거나, 예전처럼 창 가장자리에 붙여 둬요.",
-            "layoutFloating": "플로팅",
-            "layoutDocked": "기존 방식"
+            "layout": "사이드바 배치",
+            "layoutDescription": "왼쪽 사이드바만, 또는 양쪽 사이드바를 화면 위에 뜬 둥근 유리 카드로 띄우거나, 예전처럼 창 가장자리에 붙여 둬요.",
+            "layoutFloating": "왼쪽 플로팅",
+            "layoutDocked": "기존 방식",
+            "layoutFloatingAll": "전부 플로팅"
           },
           "interfaceTitle": "인터페이스",
           "terminalTitle": "터미널",

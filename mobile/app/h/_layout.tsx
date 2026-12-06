@@ -116,6 +116,16 @@ export default function HostGroupLayout() {
   useEffect(() => {
     sidebarSlotWidthValue.value = sidebarSlotWidth
   }, [sidebarSlotWidth, sidebarSlotWidthValue])
+  // Floating: the card lies over the detail, which runs to the screen's left edge beneath it and only
+  // pads its content past the card. Book posture keeps the split at the fold instead.
+  const sidebarOverDetail = floating && showSidebar && foldSidebarWidth === null
+  const detailPadStyle = useAnimatedStyle(
+    () => ({
+      paddingLeft: getFoldingSidebarFrame(sidebarOpenness.value, sidebarSlotWidthValue.value)
+        .slotWidth
+    }),
+    [sidebarOpenness, sidebarSlotWidthValue]
+  )
   const sidebarSlotStyle = useAnimatedStyle(
     () => ({
       width: getFoldingSidebarFrame(sidebarOpenness.value, sidebarSlotWidthValue.value).slotWidth
@@ -181,7 +191,11 @@ export default function HostGroupLayout() {
           {showSidebar ? (
             // The slot keeps the fold's split and folds to nothing; the card floats inside it, clear of every edge.
             <Animated.View
-              style={[styles.sidebarSlot, sidebarSlotStyle]}
+              style={[
+                styles.sidebarSlot,
+                sidebarOverDetail && styles.sidebarSlotOverDetail,
+                sidebarSlotStyle
+              ]}
               pointerEvents={sidebarShown ? 'auto' : 'none'}
               aria-hidden={!sidebarShown}
             >
@@ -209,7 +223,13 @@ export default function HostGroupLayout() {
             </Animated.View>
           ) : null}
           {foldGap > 0 ? <View style={{ width: foldGap }} /> : null}
-          <View style={styles.detail}>
+          <Animated.View
+            style={[
+              styles.detail,
+              sidebarOverDetail && styles.detailUnderSidebar,
+              sidebarOverDetail && detailPadStyle
+            ]}
+          >
             <HostAreaServingContext.Provider value={setHostAreaServing}>
               <HostSidebarRevealContext.Provider
                 value={
@@ -219,7 +239,7 @@ export default function HostGroupLayout() {
                 <HostStack animation={showSidebar ? 'none' : 'default'} />
               </HostSidebarRevealContext.Provider>
             </HostAreaServingContext.Provider>
-          </View>
+          </Animated.View>
         </View>
         <MobileDictationPillLayer />
       </MobileDictationHostProvider>
@@ -238,6 +258,14 @@ const styles = themedStyleSheet(() => ({
   },
   sidebarSlot: {
     overflow: 'hidden'
+  },
+  sidebarSlotOverDetail: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 10,
+    elevation: 10
   },
   sidebarFrame: {
     flex: 1
@@ -288,5 +316,14 @@ const styles = themedStyleSheet(() => ({
   detail: {
     flex: 1,
     minWidth: 0
+  },
+  // The detail's own surface fills the strip under the card, so the screen reads as one sheet.
+  detailUnderSidebar: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    backgroundColor: colors.bgBase
   }
 }))

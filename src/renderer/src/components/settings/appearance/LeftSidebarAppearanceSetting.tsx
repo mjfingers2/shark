@@ -30,15 +30,15 @@ export function LeftSidebarAppearanceSetting({
   const t = useTranslate()
   return (
     <div className="space-y-2">
-      {/* Shark: floating glass card or the old edge-docked column. */}
+      {/* Shark: the left sidebar, or both, as floating glass cards, or the old edge-docked columns. */}
       <SettingsRow
         label={t(
           'auto.components.settings.AppearancePane.leftSidebarAppearance.layout',
-          'Left sidebar layout'
+          'Sidebar layout'
         )}
         description={t(
           'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutDescription',
-          'Float the left sidebar as a rounded glass card, or keep it docked to the window edge.'
+          'Float the left sidebar, or both sidebars, as rounded glass cards over the panes, or keep them docked to the window edges.'
         )}
         control={
           <SettingsSegmentedControl<LeftSidebarLayout>
@@ -47,21 +47,28 @@ export function LeftSidebarAppearanceSetting({
             onChange={(leftSidebarLayout) => updateSettings({ leftSidebarLayout })}
             ariaLabel={t(
               'auto.components.settings.AppearancePane.leftSidebarAppearance.layout',
-              'Left sidebar layout'
+              'Sidebar layout'
             )}
             options={[
-              {
-                value: 'floating',
-                label: t(
-                  'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutFloating',
-                  'Floating'
-                )
-              },
               {
                 value: 'docked',
                 label: t(
                   'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutDocked',
                   'Docked'
+                )
+              },
+              {
+                value: 'floating',
+                label: t(
+                  'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutFloating',
+                  'Left floating'
+                )
+              },
+              {
+                value: 'floating-all',
+                label: t(
+                  'auto.components.settings.AppearancePane.leftSidebarAppearance.layoutFloatingAll',
+                  'All floating'
                 )
               }
             ]}
