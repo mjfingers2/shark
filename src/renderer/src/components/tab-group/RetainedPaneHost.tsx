@@ -3,12 +3,28 @@ import { SYNC_FIT_PANES_EVENT } from '@/constants/terminal'
 import { tabGroupBodyAnchorName } from './tab-group-body-anchor'
 import { subscribeTabGroupBodyRect, type TabGroupBodyRect } from './tab-group-body-geometry'
 import { UNFOCUSED_SPLIT_GROUP_OPACITY } from './split-group-dim'
+import {
+  FLOATING_SIDEBAR_INSET_PROPERTY,
+  FLOATING_SIDEBAR_INSET_RIGHT_PROPERTY,
+  getFloatingRightCardContentInset,
+  getFloatingSidebarContentInset
+} from './floating-sidebar-pane-inset'
+import { isRightSidebarOverPanes } from '@/components/right-sidebar/right-sidebar-floating-card'
+import { useAppStore } from '@/store'
+import {
+  isSidebarOverPanes,
+  resolveLeftSidebarLayout
+} from '@/components/sidebar/sidebar-floating-card'
+import { trackSidebarLiveWidth } from '@/components/sidebar/sidebar-live-width'
 
 const HAS_CSS_ANCHOR_POSITIONING =
   typeof CSS !== 'undefined' &&
   CSS.supports('position-anchor', '--orca-terminal-overlay-probe') &&
   CSS.supports('top', 'anchor(--orca-terminal-overlay-probe top)') &&
   CSS.supports('width', 'anchor-size(--orca-terminal-overlay-probe width)')
+// Shark: how far a terminal's inner box steps past a floating sidebar card.
+const TERMINAL_INSET_PROPERTY = '--shark-terminal-inset'
+const TERMINAL_INSET_RIGHT_PROPERTY = '--shark-terminal-inset-right'
 const MIN_OVERLAY_FIT_WIDTH_PX = 48
 const MIN_OVERLAY_FIT_HEIGHT_PX = 24
 
@@ -44,6 +60,43 @@ export function RetainedPaneHost({
 }: RetainedPaneHostProps): React.JSX.Element {
   const anchorName = groupId !== undefined ? tabGroupBodyAnchorName(groupId) : undefined
   const overlayRef = useRef<HTMLDivElement | null>(null)
+  // Shark: panes run on under a floating sidebar card; their content steps past it.
+  const sidebarOverPanes = useAppStore((s) =>
+    isSidebarOverPanes(resolveLeftSidebarLayout(s.settings?.leftSidebarLayout), s.sidebarOpen)
+  )
+  const rightCardOverPanes = useAppStore((s) =>
+    isRightSidebarOverPanes(
+      resolveLeftSidebarLayout(s.settings?.leftSidebarLayout),
+      s.rightSidebarOpen
+    )
+  )
+  const [paneLeftPx, setPaneLeftPx] = useState(0)
+  const [paneRightGapPx, setPaneRightGapPx] = useState(0)
+  useLayoutEffect(() => {
+    const host = overlayRef.current
+    if ((!sidebarOverPanes && !rightCardOverPanes) || !host) {
+      return
+    }
+    const measure = (): void => {
+      const rect = host.getBoundingClientRect()
+      setPaneLeftPx(rect.left)
+      setPaneRightGapPx(window.innerWidth - rect.right)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(host)
+    return () => observer.disconnect()
+  }, [sidebarOverPanes, rightCardOverPanes, isVisible])
+  const untrackLiveWidthRef = useRef<(() => void) | undefined>(undefined)
+  const setOverlayRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      overlayRef.current = node
+      untrackLiveWidthRef.current?.()
+      // The card's live width reaches only elements that register for it.
+      untrackLiveWidthRef.current = sidebarOverPanes ? trackSidebarLiveWidth(node) : undefined
+    },
+    [sidebarOverPanes]
+  )
   const [measuredFallbackRect, setMeasuredFallbackRect] = useState<TabGroupBodyRect | null>(null)
   // Why: a hidden host renders display:none, so it has no use for group geometry until shown.
   const measuresFallbackRect =
@@ -134,6 +187,23 @@ export function RetainedPaneHost({
             },
     [anchorName, isVisible, measuredFallbackRect, measureWhileHidden, visibleOpacity]
   )
+  const hostStyle = useMemo<React.CSSProperties>(() => {
+    if (!sidebarOverPanes && !rightCardOverPanes) {
+      return style
+    }
+    const leftInset = sidebarOverPanes ? getFloatingSidebarContentInset(paneLeftPx) : '0px'
+    const rightInset = rightCardOverPanes ? getFloatingRightCardContentInset(paneRightGapPx) : '0px'
+    // A terminal lays its panes out to fill their box, so its inner box steps aside instead (a chat
+    // view inside it then needs no pad of its own); a chat root pads its content from the
+    // properties, so its canvas still fills the space under the cards.
+    const insets: Record<string, string> = fitTerminal
+      ? { [TERMINAL_INSET_PROPERTY]: leftInset, [TERMINAL_INSET_RIGHT_PROPERTY]: rightInset }
+      : {
+          [FLOATING_SIDEBAR_INSET_PROPERTY]: leftInset,
+          [FLOATING_SIDEBAR_INSET_RIGHT_PROPERTY]: rightInset
+        }
+    return { ...style, ...insets }
+  }, [fitTerminal, paneLeftPx, paneRightGapPx, rightCardOverPanes, sidebarOverPanes, style])
   const focusGroup = useCallback(() => {
     if (groupId !== undefined && onFocusOwningGroup) {
       onFocusOwningGroup(groupId)
@@ -142,10 +212,11 @@ export function RetainedPaneHost({
 
   return (
     <div
-      ref={overlayRef}
-      style={style}
+      ref={setOverlayRef}
+      style={hostStyle}
       // Pane-local layers cannot compete with app notifications or escape their split rectangle.
-      className="isolate z-10 min-h-0 min-w-0 overflow-hidden"
+      // Under a floating card, a terminal showing its chat view paints that strip as the chat canvas.
+      className="isolate z-10 min-h-0 min-w-0 overflow-hidden [&:has(.native-chat-appearance)]:bg-chat-canvas"
       data-retained-pane-host=""
       {...identity}
       inert={!isVisible}
@@ -153,7 +224,20 @@ export function RetainedPaneHost({
       onPointerDown={focusGroup}
       onFocusCapture={focusGroup}
     >
-      {awaitsFirstFallbackRect ? null : children}
+      {awaitsFirstFallbackRect ? null : fitTerminal ? (
+        // Always present for terminals, so folding the card never remounts an xterm.
+        <div
+          className="relative flex min-h-0 min-w-0 flex-1"
+          style={{
+            marginLeft: `var(${TERMINAL_INSET_PROPERTY}, 0px)`,
+            marginRight: `var(${TERMINAL_INSET_RIGHT_PROPERTY}, 0px)`
+          }}
+        >
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </div>
   )
 }

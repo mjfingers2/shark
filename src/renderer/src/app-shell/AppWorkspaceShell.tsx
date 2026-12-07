@@ -1,8 +1,18 @@
-import { memo, Suspense, useCallback, useRef } from 'react'
+import { memo, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
-import { resolveLeftSidebarLayout } from '@/components/sidebar/sidebar-floating-card'
+import {
+  FLOATING_SIDEBAR_COLUMN_CLASS_NAME,
+  isSidebarOverPanes,
+  resolveLeftSidebarLayout
+} from '@/components/sidebar/sidebar-floating-card'
+import {
+  FLOATING_RIGHT_CARD_WIDTH_PROPERTY,
+  FLOATING_RIGHT_SIDEBAR_CLASS_NAME,
+  getFloatingRightCardWidth,
+  isRightSidebarOverPanes
+} from '@/components/right-sidebar/right-sidebar-floating-card'
 import { usePluginViewCaptureStore } from '@/store/plugins/capture/plugin-view-capture'
 import { pendingCreationOpensNativeChat } from '@/lib/workspace/creation/pending-worktree-creation'
 import { showsFloatingRightSidebarToggle } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
@@ -131,6 +141,34 @@ export function AppWorkspaceShell(props: {
   // A floating sidebar card sits below a titlebar-colored strip rather than one painted as the sidebar.
   const storedSidebarLayout = useAppStore((s) => s.settings?.leftSidebarLayout)
   const sidebarFloats = resolveLeftSidebarLayout(storedSidebarLayout) === 'floating'
+  // Shark: the open floating card lies over the panes, which run on to the window's left edge beneath it.
+  const rightSidebarOverPanes = isRightSidebarOverPanes(
+    resolveLeftSidebarLayout(storedSidebarLayout),
+    layout.rightSidebarOpen
+  )
+  // Panes, tab strips and the status bar keep their right-hand content clear of the floating card.
+  const [rightCardNode, setRightCardNode] = useState<HTMLDivElement | null>(null)
+  useEffect(() => {
+    const root = document.documentElement
+    const publish = (): void =>
+      root.style.setProperty(
+        FLOATING_RIGHT_CARD_WIDTH_PROPERTY,
+        `${rightCardNode ? getFloatingRightCardWidth(rightCardNode.getBoundingClientRect().width) : 0}px`
+      )
+    publish()
+    if (!rightCardNode) {
+      return
+    }
+    const observer = new ResizeObserver(publish)
+    observer.observe(rightCardNode)
+    return () => {
+      observer.disconnect()
+      root.style.setProperty(FLOATING_RIGHT_CARD_WIDTH_PROPERTY, '0px')
+    }
+  }, [rightCardNode])
+  const sidebarOverPanes =
+    layout.leftTitlebarChromeLayout.shouldMount &&
+    isSidebarOverPanes(resolveLeftSidebarLayout(storedSidebarLayout), layout.sidebarOpen)
   const toggleFloatingWorkspace = useCallback(
     () => setOpenWithFocus((open) => !open),
     [setOpenWithFocus]
@@ -158,21 +196,29 @@ export function AppWorkspaceShell(props: {
               {titlebarMainStrip}
             </div>
           ) : null}
-          <div className="flex flex-row flex-1 min-h-0 overflow-hidden">
+          <div className="relative flex flex-row flex-1 min-h-0 overflow-hidden">
             {layout.showSidebar ? (
               layout.leftTitlebarChromeLayout.shouldMount ? (
                 /* Remove the collapsed header from flex layout so panes reclaim the left edge. */
                 <div
-                  className={`flex min-h-0 flex-col shrink-0${layout.sidebarOpen ? '' : ' relative w-0 overflow-visible'}`}
+                  className={`flex min-h-0 flex-col shrink-0${
+                    sidebarOverPanes
+                      ? ` ${FLOATING_SIDEBAR_COLUMN_CLASS_NAME}`
+                      : layout.sidebarOpen
+                        ? ''
+                        : ' relative w-0 overflow-visible'
+                  }`}
                 >
                   <div
                     // The floating header covers the center border; restore the seam and size to its own controls.
                     className={`titlebar-left${
                       layout.leftTitlebarChromeLayout.isFloating
                         ? ' titlebar-left-floating absolute top-0 left-0 z-10 w-max border-r border-border'
-                        : sidebarFloats
-                          ? ' titlebar-left-floating'
-                          : ''
+                        : sidebarOverPanes
+                          ? ' titlebar-left-over-panes'
+                          : sidebarFloats
+                            ? ' titlebar-left-floating'
+                            : ''
                     }`}
                     style={{
                       // Why: custom sidebar appearances are scoped to the sidebar root; mirror those vars onto the header in the same left-column panel.
@@ -192,7 +238,10 @@ export function AppWorkspaceShell(props: {
                 <WorktreeSidebar layout={layout} scrollRefs={sidebarScrollRefs} />
               )
             ) : null}
-            <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
+            <div
+              data-workspace-panes=""
+              className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden"
+            >
               {/* Automations/artifacts own their headers; another titlebar would leave an empty stripe. */}
               {layout.stackedSidebarOpen &&
               layout.activeView !== 'automations' &&
@@ -275,7 +324,13 @@ export function AppWorkspaceShell(props: {
               'Retry the sidebar or switch tabs to reload this surface.'
             )}
           >
-            <RightSidebar />
+            {rightSidebarOverPanes ? (
+              <div ref={setRightCardNode} className={FLOATING_RIGHT_SIDEBAR_CLASS_NAME}>
+                <RightSidebar />
+              </div>
+            ) : (
+              <RightSidebar />
+            )}
           </RecoverableRenderErrorBoundary>
         ) : null}
       </div>

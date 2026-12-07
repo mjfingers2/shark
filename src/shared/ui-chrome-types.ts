@@ -15,8 +15,8 @@ export type SourceControlGroupOrder = 'changes-first' | 'staged-first' | 'untrac
 // Why 'match-terminal' stays: it mirrors the app theme slots for older Orca (syncLegacyMatchTerminalSidebar);
 // this version's sidebar treats it as 'default'.
 export type LeftSidebarAppearanceMode = 'default' | 'match-terminal' | 'tinted'
-/** Shark: the worktree sidebar as a floating glass card, or docked to the window edge. */
-export type LeftSidebarLayout = 'floating' | 'docked'
+/** Shark: the worktree sidebar floating as a glass card, both sidebars floating, or docked to the edges. */
+export type LeftSidebarLayout = 'floating' | 'floating-all' | 'docked'
 export type SharkSidebarSettings = { leftSidebarLayout?: LeftSidebarLayout }
 
 /** Strategy for the prefix prepended to worktree branch names. */

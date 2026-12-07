@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { isRightSidebarOverPanes } from './right-sidebar-floating-card'
+import { resolveLeftSidebarLayout } from '@/components/sidebar/sidebar-floating-card'
 import { PanelRight } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { cn } from '@/lib/class-names'
@@ -45,6 +47,13 @@ function RightSidebarInner(): React.JSX.Element {
   })
   const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
+  // Shark: inside the floating card the panel is see-through; the card paints the glass.
+  const overPanes = useAppStore((s) =>
+    isRightSidebarOverPanes(
+      resolveLeftSidebarLayout(s.settings?.leftSidebarLayout),
+      s.rightSidebarOpen
+    )
+  )
   const rightSidebarTab = useAppStore((s) => s.rightSidebarTab)
   const routeRequestId = useAppStore((s) => s.rightSidebarRouteRequestId)
   const settingsFocusRequested = useAppStore((s) => s.aiVaultSearchFocusRequested)
@@ -202,9 +211,12 @@ function RightSidebarInner(): React.JSX.Element {
       )}
     >
       <div
-        className="flex flex-col flex-1 min-w-0 bg-sidebar overflow-hidden"
+        className={cn(
+          'flex flex-col flex-1 min-w-0 overflow-hidden',
+          overPanes ? 'bg-transparent' : 'bg-sidebar'
+        )}
         style={{
-          borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'
+          borderLeft: rightSidebarOpen && !overPanes ? '1px solid var(--sidebar-border)' : 'none'
         }}
       >
         {activityBarPosition === 'top' ? (

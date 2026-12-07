@@ -40,6 +40,13 @@ import { useStatusBarController } from './composition/use-status-bar-controller'
 import { isOwnerNotSetUpPlaceholder } from './usage/owner-usage-rate-limits'
 import { StatusBarVisibilityMenu } from './composition/StatusBarVisibilityMenu'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { useAppStore } from '@/store'
+import {
+  isSidebarOverPanes,
+  resolveLeftSidebarLayout
+} from '@/components/sidebar/sidebar-floating-card'
+import { trackSidebarLiveWidth } from '@/components/sidebar/sidebar-live-width'
+import { isRightSidebarOverPanes } from '@/components/right-sidebar/right-sidebar-floating-card'
 
 const PetStatusSegment = lazyWithRetry(() =>
   import('./PetStatusSegment').then((module) => ({ default: module.PetStatusSegment }))
@@ -71,6 +78,16 @@ export function StatusBarSurface({
   // Memoized labels still need to follow language changes.
   useTranslation()
   const controller = useStatusBarController(floatingTerminalOpen)
+  // Shark: whether floating sidebar cards lie over the bar's ends (before the early return: hooks).
+  const sidebarOverPanes = useAppStore((s) =>
+    isSidebarOverPanes(resolveLeftSidebarLayout(s.settings?.leftSidebarLayout), s.sidebarOpen)
+  )
+  const rightCardOverBar = useAppStore((s) =>
+    isRightSidebarOverPanes(
+      resolveLeftSidebarLayout(s.settings?.leftSidebarLayout),
+      s.rightSidebarOpen
+    )
+  )
   if (!controller) {
     return null
   }
@@ -141,6 +158,15 @@ export function StatusBarSurface({
         setMenuOpen(true)
       }}
     >
+      {/* Shark: the bar runs on under a floating sidebar card; its first items start past the card (less px-3). */}
+      {sidebarOverPanes ? (
+        <div
+          ref={trackSidebarLiveWidth}
+          aria-hidden
+          className="shrink-0 -mr-4"
+          style={{ width: 'calc(var(--workspace-sidebar-live-width, 0px) - 12px)' }}
+        />
+      ) : null}
       {/* Why: usage gives way first — what it drops stays one click away in its popover. */}
       <div
         className="status-bar-usage-cluster flex min-w-0 flex-1 items-center overflow-clip [overflow-clip-margin:3px]"
@@ -374,6 +400,14 @@ export function StatusBarSurface({
           )}
         </div>
       </div>
+      {/* Shark: the bar runs on under a floating right card; its last items end before the card (less px-3). */}
+      {rightCardOverBar ? (
+        <div
+          aria-hidden
+          className="shrink-0 -ml-4"
+          style={{ width: 'calc(var(--shark-right-card-width, 0px) - 12px)' }}
+        />
+      ) : null}
 
       <StatusBarVisibilityMenu controller={controller} />
     </div>

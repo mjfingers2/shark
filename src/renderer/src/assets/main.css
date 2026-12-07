@@ -1294,6 +1294,15 @@ html.native-shell .app-layout {
   user-select: none;
 }
 
+/* Shark: over the panes, the header is see-through so the tab strip beneath runs the full width. */
+.titlebar-left-over-panes {
+  background: transparent;
+  box-shadow: none;
+  /* The card starts 6px down (top-1.5); a 24px row centres on the traffic lights' y=18. */
+  height: 24px;
+  min-height: 24px;
+}
+
 /* Why: when the sidebar is collapsed this header floats over the tab strip,
    so keep the standard titlebar surface instead of the sidebar tint. */
 .titlebar-left-floating {

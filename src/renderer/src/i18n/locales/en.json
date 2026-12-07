@@ -8411,10 +8411,11 @@
             "fcc653abee": "Left sidebar appearance",
             "df205a675e": "Tint strength",
             "ba1d9a0607": "Sidebar tint",
-            "layout": "Left sidebar layout",
-            "layoutDescription": "Float the left sidebar as a rounded glass card, or keep it docked to the window edge.",
-            "layoutFloating": "Floating",
-            "layoutDocked": "Docked"
+            "layout": "Sidebar layout",
+            "layoutDescription": "Float the left sidebar, or both sidebars, as rounded glass cards over the panes, or keep them docked to the window edges.",
+            "layoutFloating": "Left floating",
+            "layoutDocked": "Docked",
+            "layoutFloatingAll": "All floating"
           },
           "interfaceTitle": "Interface",
           "terminalTitle": "Terminal",
