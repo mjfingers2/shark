@@ -23585,7 +23585,7 @@
       "reloadApps": "앱 목록 새로고침",
       "loadingApps": "켜져 있는 앱을 찾는 중…",
       "otherApp": "다른 앱",
-      "permission": "앱을 보고 누르려면 macOS 설정에서 Orca Computer Use 의 손쉬운 사용과 화면 기록을 켜 주세요.",
+      "permission": "앱을 보고 누르려면 macOS 설정에서 손쉬운 사용은 Orca Computer Use 를, 화면 기록은 Shark 를 켜 주세요.",
       "permissionAccessibility": "손쉬운 사용 켜기",
       "permissionScreen": "화면 기록 켜기",
       "appGone": "이 앱에 열린 창이 없어요. 앱을 다시 켜거나 다른 앱을 고르세요.",

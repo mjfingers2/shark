@@ -25882,7 +25882,7 @@
       "reloadApps": "Reload the app list",
       "loadingApps": "Looking for running apps…",
       "otherApp": "Other app",
-      "permission": "To see and click the app, turn on Accessibility and Screen Recording for Orca Computer Use in macOS settings.",
+      "permission": "To see and click the app, in macOS settings turn on Accessibility for Orca Computer Use and Screen Recording for Shark.",
       "permissionAccessibility": "Turn on Accessibility",
       "permissionScreen": "Turn on Screen Recording",
       "appGone": "This app has no open window. Start it again or pick another app.",

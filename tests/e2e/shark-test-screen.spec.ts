@@ -173,4 +173,22 @@ test.describe('Shark test screen', () => {
     await orcaPage.locator('[cmdk-item][data-value="test-screen-mac-app"]').click()
     await expect(orcaPage.getByText(PICK_APP)).toBeVisible()
   })
+
+  // Needs Accessibility and Screen Recording granted to Orca Computer Use on this Mac.
+  test('a Mac app screen shows the picked app live', async ({ orcaPage }) => {
+    test.skip(process.env.SHARK_TEST_SCREEN_LIVE !== '1', 'needs macOS privacy permissions')
+    await openTestScreenMenu(orcaPage)
+    await orcaPage.getByRole('menuitem', { name: MAC_APP }).click()
+    await orcaPage.getByRole('button', { name: /^Finder$/ }).click()
+    const frame = orcaPage.getByRole('img', { name: 'Finder' }).filter({ visible: true })
+    await expect(frame).toBeVisible({ timeout: 20_000 })
+    await expect
+      .poll(() => frame.evaluate((image: HTMLImageElement) => image.naturalWidth), {
+        timeout: 20_000
+      })
+      .toBeGreaterThan(0)
+    if (SHOTS) {
+      await orcaPage.screenshot({ path: `${SHOTS}/8-mac-app-live.png` })
+    }
+  })
 })

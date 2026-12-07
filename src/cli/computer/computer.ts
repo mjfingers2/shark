@@ -74,7 +74,7 @@ export const COMPUTER_HANDLERS: Record<string, CommandHandler> = {
           ? `Next: ${value.nextStep}`
           : 'Computer Use permissions are already granted.',
         value.launchedHelper
-          ? 'Use the Allow buttons or drag "Orca Computer Use" into the macOS permission list.'
+          ? 'Use the Allow buttons. Accessibility is listed as "Orca Computer Use"; Screen Recording is listed as "Shark".'
           : null
       ]
         .filter((line) => line !== null)

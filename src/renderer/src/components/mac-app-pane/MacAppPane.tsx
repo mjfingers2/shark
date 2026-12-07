@@ -91,7 +91,7 @@ export default function MacAppPane({
           <div className="max-w-sm text-sm">
             {t(
               'shark.testScreen.permission',
-              'To see and click the app, turn on Accessibility and Screen Recording for Orca Computer Use in macOS settings.'
+              'To see and click the app, in macOS settings turn on Accessibility for Orca Computer Use and Screen Recording for Shark.'
             )}
           </div>
           <div className="flex gap-2">

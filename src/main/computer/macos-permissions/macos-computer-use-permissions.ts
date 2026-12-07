@@ -333,5 +333,8 @@ function nextPermissionStep(
   if (!missing) {
     return null
   }
-  return `Grant ${missing.id === 'accessibility' ? 'Accessibility' : 'Screen Recording'} to Orca Computer Use, then retry get-app-state.`
+  // Why: macOS resolves the nested helper to the enclosing app, so Screen Recording is listed under Shark, not the helper.
+  return missing.id === 'accessibility'
+    ? 'Grant Accessibility to Orca Computer Use, then retry get-app-state.'
+    : 'Grant Screen Recording to Shark (not Orca Computer Use), then retry get-app-state.'
 }
