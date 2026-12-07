@@ -4,6 +4,7 @@ import { useGlobalSearchParams, usePathname } from 'expo-router'
 import Animated, {
   Easing,
   useAnimatedStyle,
+  useDerivedValue,
   useSharedValue,
   withTiming
 } from 'react-native-reanimated'
@@ -29,6 +30,10 @@ import {
   getFoldingSidebarFrame
 } from '../../src/layout/host-sidebar-geometry'
 import { useHostSidebarStyle } from '../../src/storage/host-sidebar-style-preference'
+import {
+  HostDetailInsetContext,
+  shouldScreenOwnSidebarInset
+} from '../../src/layout/host-detail-inset'
 import { useDrawerReducedMotion } from '../../src/components/bottom-drawer/bottom-drawer-constants'
 import { HostAreaServingContext } from '../../src/mobile-web-shell/host-gates/host-area-serving'
 import { usePageOwnsHostArea } from '../../src/mobile-web-shell/routing/page-owns-host-area'
@@ -119,6 +124,12 @@ export default function HostGroupLayout() {
   // Floating: the card lies over the detail, which runs to the screen's left edge beneath it and only
   // pads its content past the card. Book posture keeps the split at the fold instead.
   const sidebarOverDetail = floating && showSidebar && foldSidebarWidth === null
+  // The session screen runs its own bars under the card, so it takes the inset instead of the pane.
+  const screenOwnsInset = sidebarOverDetail && shouldScreenOwnSidebarInset(pathname)
+  const detailInset = useDerivedValue(
+    () => getFoldingSidebarFrame(sidebarOpenness.value, sidebarSlotWidthValue.value).slotWidth,
+    [sidebarOpenness, sidebarSlotWidthValue]
+  )
   const detailPadStyle = useAnimatedStyle(
     () => ({
       paddingLeft: getFoldingSidebarFrame(sidebarOpenness.value, sidebarSlotWidthValue.value)
@@ -227,7 +238,7 @@ export default function HostGroupLayout() {
             style={[
               styles.detail,
               sidebarOverDetail && styles.detailUnderSidebar,
-              sidebarOverDetail && detailPadStyle
+              sidebarOverDetail && !screenOwnsInset && detailPadStyle
             ]}
           >
             <HostAreaServingContext.Provider value={setHostAreaServing}>
@@ -236,7 +247,9 @@ export default function HostGroupLayout() {
                   showSidebar && !sidebarOpen && foldSidebarWidth === null ? revealSidebar : null
                 }
               >
-                <HostStack animation={showSidebar ? 'none' : 'default'} />
+                <HostDetailInsetContext.Provider value={screenOwnsInset ? detailInset : null}>
+                  <HostStack animation={showSidebar ? 'none' : 'default'} />
+                </HostDetailInsetContext.Provider>
               </HostSidebarRevealContext.Provider>
             </HostAreaServingContext.Provider>
           </Animated.View>
