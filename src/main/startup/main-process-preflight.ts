@@ -71,6 +71,7 @@ import { setSecretStore } from '../../shared/secret-store'
 import { ElectronSecretStore } from '../host/electron-secret-store'
 import { selectLinuxKeyringBackend } from './linux-runtime/select-linux-keyring-backend'
 import { bypassMacKeychain } from './mac-keychain-bypass'
+import { withholdSafeStorage } from '../host/safe-storage-availability'
 import { initDataPath, getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { applyMacPressAndHoldDefaultAtStartup } from '../window/desktop-integration/macos-press-and-hold-default'
 import { configureSessionParseCachePersistence } from '../ai-vault/parse-cache/session-parse-cache-persistence'
@@ -264,7 +265,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   // Select Linux os_crypt before credential reads/config initialization; install lazy secret access before Store without triggering pre-ready Keychain resolution.
   selectLinuxKeyringBackend()
   // Shark: a hidden keychain prompt froze startup; never ask the macOS keychain.
-  bypassMacKeychain(app.commandLine, process.platform)
+  bypassMacKeychain(app.commandLine, process.platform, withholdSafeStorage)
   setSecretStore(new ElectronSecretStore())
   installElectronNativeServices()
   // Couple only dev desktop lifetime; serve must outlive its CLI shim/background-shell parent.
