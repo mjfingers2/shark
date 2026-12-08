@@ -2430,7 +2430,6 @@
       "openingWorkspace": "正在開啟工作區"
     },
     "sheets": {
-      "browserUpdateRequired": "需更新桌面版，才能將瀏覽器畫面串流至手機",
       "chat": "聊天",
       "copyAllAndLeave": "全部複製並離開",
       "copyDraftsFailed": "無法複製草稿",
@@ -2445,7 +2444,6 @@
       "file": "檔案",
       "markdown": "Markdown",
       "markdownNote": "Markdown 筆記",
-      "newBrowser": "新瀏覽器",
       "newTab": "新分頁",
       "notesCopied": "已複製備註",
       "notesHint": "選擇要接收目前備註的代理程式工作階段。",
@@ -2456,7 +2454,6 @@
       "terminal": "終端機",
       "terminalName": "終端機名稱",
       "unsavedMarkdown": "尚未儲存的 Markdown 變更",
-      "urlPrompt": "請輸入網址，或留空以開啟新分頁。",
       "allowAutoClose": "允許自動關閉",
       "renameTerminalFailed": "無法重新命名終端機。{{reason}}"
     },

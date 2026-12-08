@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import {
+  buildDevPreviewUrl,
+  parseDevPreviewTarget,
+  pickLanAddress
+} from './dev-preview-target'
+
+describe('parseDevPreviewTarget', () => {
+  it('reads a full localhost URL with a path', () => {
+    expect(parseDevPreviewTarget('http://localhost:5173/play?level=2')).toEqual({
+      port: 5173,
+      path: '/play?level=2'
+    })
+  })
+
+  it('reads a bare port, the shortest thing a user types', () => {
+    expect(parseDevPreviewTarget('5173')).toEqual({ port: 5173, path: '/' })
+  })
+
+  it('refuses a site that is not a local dev server', () => {
+    expect(parseDevPreviewTarget('https://example.com')).toBeNull()
+  })
+
+  it('refuses a port outside the real range', () => {
+    expect(parseDevPreviewTarget('localhost:99999')).toBeNull()
+  })
+
+  it('refuses empty input', () => {
+    expect(parseDevPreviewTarget('   ')).toBeNull()
+  })
+})
+
+describe('pickLanAddress', () => {
+  it('prefers the home Wi-Fi range over other private ranges', () => {
+    expect(
+      pickLanAddress({
+        en0: [
+          { address: '10.1.2.3', family: 'IPv4', internal: false },
+          { address: '192.168.0.42', family: 'IPv4', internal: false }
+        ]
+      })
+    ).toBe('192.168.0.42')
+  })
+
+  it('skips loopback, link-local and IPv6', () => {
+    expect(
+      pickLanAddress({
+        lo0: [{ address: '127.0.0.1', family: 'IPv4', internal: true }],
+        en1: [
+          { address: '169.254.10.1', family: 'IPv4', internal: false },
+          { address: 'fe80::1', family: 'IPv6', internal: false },
+          { address: '172.16.5.9', family: 'IPv4', internal: false }
+        ]
+      })
+    ).toBe('172.16.5.9')
+  })
+
+  it('answers null when the Mac is on no network', () => {
+    expect(pickLanAddress({ lo0: [{ address: '127.0.0.1', family: 4, internal: true }] })).toBeNull()
+  })
+})
+
+describe('buildDevPreviewUrl', () => {
+  it('joins host, port and path', () => {
+    expect(buildDevPreviewUrl('192.168.0.42', 51733, '/play')).toBe(
+      'http://192.168.0.42:51733/play'
+    )
+  })
+
+  it('adds the missing leading slash', () => {
+    expect(buildDevPreviewUrl('192.168.0.42', 51733, 'play')).toBe('http://192.168.0.42:51733/play')
+  })
+})

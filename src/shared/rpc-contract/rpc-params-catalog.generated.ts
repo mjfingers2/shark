@@ -746,7 +746,9 @@ import {
   TestScreenList,
   TestScreenRef,
   TestScreenRegisterMacApp,
-  TestScreenUnregisterMacApp
+  TestScreenUnregisterMacApp,
+  TestScreenWebPreview,
+  TestScreenWebPreviewClose
 } from './test-screen/test-screen-params'
 import { UpdaterCheckParams } from './updater/updater-params'
 import {
@@ -1671,6 +1673,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'testScreen.list': TestScreenList,
   'testScreen.registerMacApp': TestScreenRegisterMacApp,
   'testScreen.unregisterMacApp': TestScreenUnregisterMacApp,
+  'testScreen.webPreview': TestScreenWebPreview,
+  'testScreen.webPreviewClose': TestScreenWebPreviewClose,
   'ui.get': null,
   'ui.getJiraQuickFilters': null,
   'ui.getJiraSavedFilters': null,

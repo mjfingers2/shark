@@ -2434,7 +2434,6 @@
       "openingWorkspace": "Arbeitsbereich wird geöffnet"
     },
     "sheets": {
-      "browserUpdateRequired": "Desktop-Update für mobiles Browser-Streaming erforderlich",
       "chat": "Chat",
       "copyAllAndLeave": "Alles kopieren und verlassen",
       "copyDraftsFailed": "Entwürfe konnten nicht kopiert werden",
@@ -2449,7 +2448,6 @@
       "file": "Datei",
       "markdown": "Markdown",
       "markdownNote": "Markdown-Notiz",
-      "newBrowser": "Neuen Browser öffnen",
       "newTab": "Neuer Tab",
       "notesCopied": "Notizen kopiert",
       "notesHint": "Eine Agentensitzung für die aktuellen Notizen auswählen.",
@@ -2460,7 +2458,6 @@
       "terminal": "Terminal",
       "terminalName": "Terminal-Name",
       "unsavedMarkdown": "Ungespeicherte Markdown-Änderungen",
-      "urlPrompt": "URL eingeben oder für einen neuen Tab leer lassen.",
       "allowAutoClose": "Automatisches Schließen erlauben",
       "renameTerminalFailed": "Das Terminal konnte nicht umbenannt werden. {{reason}}"
     },

@@ -2504,7 +2504,6 @@
       "openingWorkspace": "Abriendo espacio de trabajo"
     },
     "sheets": {
-      "browserUpdateRequired": "Actualiza el escritorio para transmitir el navegador al móvil.",
       "chat": "Chat",
       "copyAllAndLeave": "Copiar todo y salir",
       "copyDraftsFailed": "No se pudieron copiar los borradores",
@@ -2519,7 +2518,6 @@
       "file": "Archivo",
       "markdown": "Markdown",
       "markdownNote": "Nota en Markdown",
-      "newBrowser": "Nuevo navegador",
       "newTab": "Nueva pestaña",
       "notesCopied": "Notas copiadas",
       "notesHint": "Elige una sesión de agente a la que enviar las notas actuales.",
@@ -2530,7 +2528,6 @@
       "terminal": "Terminal",
       "terminalName": "Nombre de la terminal",
       "unsavedMarkdown": "Cambios en Markdown sin guardar",
-      "urlPrompt": "Introduce una URL o deja el campo en blanco para abrir una pestaña nueva.",
       "allowAutoClose": "Permitir cierre automático",
       "renameTerminalFailed": "No se pudo cambiar el nombre del terminal. {{reason}}"
     },

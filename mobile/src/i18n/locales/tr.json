@@ -2434,7 +2434,6 @@
       "openingWorkspace": "Çalışma alanı açılıyor"
     },
     "sheets": {
-      "browserUpdateRequired": "Mobil tarayıcı yayını için masaüstü uygulaması güncellenmeli",
       "chat": "Sohbet",
       "copyAllAndLeave": "Tümünü Kopyala ve Ayrıl",
       "copyDraftsFailed": "Taslaklar kopyalanamadı",
@@ -2449,7 +2448,6 @@
       "file": "Dosya",
       "markdown": "Markdown",
       "markdownNote": "Markdown Notu",
-      "newBrowser": "Yeni Tarayıcı",
       "newTab": "Yeni Sekme",
       "notesCopied": "Notlar kopyalandı",
       "notesHint": "Mevcut notlar için bir ajan oturumu seçin.",
@@ -2460,7 +2458,6 @@
       "terminal": "Terminal",
       "terminalName": "Terminal adı",
       "unsavedMarkdown": "Kaydedilmemiş Markdown değişiklikleri",
-      "urlPrompt": "Bir URL girin veya yeni sekme için boş bırakın.",
       "allowAutoClose": "Otomatik kapatmaya izin ver",
       "renameTerminalFailed": "Terminal yeniden adlandırılamadı. {{reason}}"
     },

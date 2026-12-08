@@ -2477,7 +2477,6 @@
       "openingWorkspace": "워크스페이스 여는 중"
     },
     "sheets": {
-      "browserUpdateRequired": "모바일 브라우저 스트리밍을 사용하려면 데스크톱 업데이트가 필요합니다.",
       "chat": "채팅",
       "copyAllAndLeave": "모두 복사 후 나가기",
       "copyDraftsFailed": "초안을 복사하지 못했습니다.",
@@ -2492,7 +2491,6 @@
       "file": "파일",
       "markdown": "Markdown",
       "markdownNote": "Markdown 노트",
-      "newBrowser": "새 브라우저",
       "newTab": "새 탭",
       "notesCopied": "메모를 복사했습니다.",
       "notesHint": "현재 메모를 보낼 에이전트 세션을 선택하세요.",
@@ -2503,7 +2501,6 @@
       "terminal": "터미널",
       "terminalName": "터미널 이름",
       "unsavedMarkdown": "저장되지 않은 Markdown 변경 사항",
-      "urlPrompt": "URL을 입력하세요. 비워 두면 새 탭이 열립니다.",
       "allowAutoClose": "자동 닫기 허용",
       "renameTerminalFailed": "터미널 이름을 변경하지 못했습니다. {{reason}}"
     },

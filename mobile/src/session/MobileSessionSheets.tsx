@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Platform } from 'react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { getRepoIdFromWorktreeId } from '../../../src/shared/worktree/id'
 import { useClipboardWriter } from '../platform/clipboard/clipboard'
@@ -8,7 +7,6 @@ import { MobileSessionTerminalLayoutSheet } from '../terminal/session/pane-layou
 import { QuickCommandsSheet } from '../terminal/quick-commands/QuickCommandsSheet'
 import { triggerSuccess, triggerError } from '../platform/haptics/haptics'
 import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
-import { TextInputModal } from '../components/sheets/TextInputModal'
 import { MobileTerminalRenameModal } from '../terminal/session/tab-actions/MobileTerminalRenameModal'
 import { ConfirmModal } from '../components/sheets/ConfirmModal'
 import { CustomKeyModal } from '../terminal/shortcuts/settings/CustomKeyModal'
@@ -21,16 +19,11 @@ import type { MobileSessionController } from './use-mobile-session-controller'
 import { useMobileAllowAutoCloseActions } from './tabs/mobile-worker-auto-close'
 import { MobileAgentSessionTabActionSheet } from './tabs/MobileAgentSessionTabActionSheet'
 import { MobileNewTabSheet } from './tabs/MobileNewTabSheet'
-import { MobileTestScreenSheet } from '../test-screen/MobileTestScreenSheet'
-import {
-  MobileTestScreenViewer,
-  type MobileTestScreenTarget
-} from '../test-screen/MobileTestScreenViewer'
+import { MobileTestScreenSheets } from '../test-screen/MobileTestScreenSheets'
 
 export function MobileSessionSheets({ controller }: { controller: MobileSessionController }) {
   const t = useMobileTranslation()
   const [showTestScreenSheet, setShowTestScreenSheet] = useState(false)
-  const [testScreenTarget, setTestScreenTarget] = useState<MobileTestScreenTarget | null>(null)
   const terminalWorkerActions = useMobileAllowAutoCloseActions(
     controller.client,
     controller.actionTarget && { terminal: controller.actionTarget.handle }
@@ -48,8 +41,6 @@ export function MobileSessionSheets({ controller }: { controller: MobileSessionC
     setShowCreateTabDrawer,
     showQuickCommands,
     setShowQuickCommands,
-    setShowCreateBrowserModal,
-    showCreateBrowserModal,
     showTerminalLayout,
     setShowTerminalLayout,
     actionTarget,
@@ -73,7 +64,6 @@ export function MobileSessionSheets({ controller }: { controller: MobileSessionC
     terminalModes,
     showDictationSetup,
     closeDictationSetup,
-    browserScreencastSupported,
     quickCommandsSupported,
     showToast,
     nativeChatController,
@@ -92,7 +82,6 @@ export function MobileSessionSheets({ controller }: { controller: MobileSessionC
     handleCreateTerminal,
     launchQuickCommand,
     handleCreateMarkdownNote,
-    handleCreateBrowser,
     handleBrowserNavigationCommand,
     handleCloseTerminal,
     handleCloseSessionTab,
@@ -140,33 +129,14 @@ export function MobileSessionSheets({ controller }: { controller: MobileSessionC
         onOpenTestScreen={() => setShowTestScreenSheet(true)}
         onCreateMarkdownNote={() => void handleCreateMarkdownNote()}
       />
-      <MobileTestScreenSheet
+      <MobileTestScreenSheets
         visible={showTestScreenSheet}
         client={client}
         worktreeId={worktreeId}
         // Why: browser.tabCreate resolves a real worktree; the floating sentinel has none.
         canOpenWeb={!isFloatingWorkspaceRoute}
         onClose={() => setShowTestScreenSheet(false)}
-        onOpenWeb={() => {
-          if (browserScreencastSupported !== true) {
-            showToast(
-              t(
-                'session.sheets.browserUpdateRequired',
-                'Desktop update required for mobile browser streaming'
-              ),
-              1600
-            )
-            return
-          }
-          setShowCreateBrowserModal(true)
-        }}
-        onOpenScreen={setTestScreenTarget}
-      />
-      <MobileTestScreenViewer
-        client={client}
-        worktreeId={worktreeId}
-        target={testScreenTarget}
-        onClose={() => setTestScreenTarget(null)}
+        showToast={showToast}
       />
       <ActionSheetModal
         visible={pendingDiffNotesDelivery !== null}
@@ -337,26 +307,6 @@ export function MobileSessionSheets({ controller }: { controller: MobileSessionC
       />
       <ConfirmModal {...bulkCloseConfirm} />
       <MobileTerminalRenameModal controller={controller} />
-      <TextInputModal
-        visible={showCreateBrowserModal}
-        title={t('session.sheets.newBrowser', 'New Browser')}
-        message={t('session.sheets.urlPrompt', 'Enter a URL, or leave blank for a new tab.')}
-        defaultValue=""
-        placeholder="https://example.com"
-        submitLabel={t('common.open', 'Open')}
-        allowEmpty
-        selectTextOnFocus
-        // The session page reports 'web', where RN Web maps 'url' to the URL keyboard.
-        keyboardType={Platform.OS === 'android' ? 'default' : 'url'}
-        onSubmit={(value) => {
-          void handleCreateBrowser(value).then((created) => {
-            if (created) {
-              setShowCreateBrowserModal(false)
-            }
-          })
-        }}
-        onCancel={() => setShowCreateBrowserModal(false)}
-      />
       <CustomKeyModal
         visible={showCustomKeyModal}
         onClose={() => setShowCustomKeyModal(false)}

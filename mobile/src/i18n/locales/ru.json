@@ -2574,7 +2574,6 @@
       "openingWorkspace": "Открытие рабочего пространства"
     },
     "sheets": {
-      "browserUpdateRequired": "Для трансляции браузера на телефон обновите Shark на компьютере",
       "chat": "Чат",
       "copyAllAndLeave": "Скопировать всё и выйти",
       "copyDraftsFailed": "Не удалось скопировать черновики",
@@ -2589,7 +2588,6 @@
       "file": "Файл",
       "markdown": "Markdown",
       "markdownNote": "Заметка Markdown",
-      "newBrowser": "Новый браузер",
       "newTab": "Новая вкладка",
       "notesCopied": "Заметки скопированы",
       "notesHint": "Выберите сессию агента для текущих заметок.",
@@ -2600,7 +2598,6 @@
       "terminal": "Терминал",
       "terminalName": "Название терминала",
       "unsavedMarkdown": "Несохранённые изменения в Markdown",
-      "urlPrompt": "Введите URL или оставьте поле пустым, чтобы открыть новую вкладку.",
       "allowAutoClose": "Разрешить автоматическое закрытие",
       "renameTerminalFailed": "Не удалось переименовать терминал. {{reason}}"
     },

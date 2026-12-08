@@ -2436,7 +2436,6 @@
       "openingWorkspace": "正在打开工作区"
     },
     "sheets": {
-      "browserUpdateRequired": "使用移动端浏览器串流需更新桌面应用",
       "chat": "聊天",
       "copyAllAndLeave": "全部复制并离开",
       "copyDraftsFailed": "无法复制草稿",
@@ -2451,7 +2450,6 @@
       "file": "文件",
       "markdown": "Markdown",
       "markdownNote": "Markdown 笔记",
-      "newBrowser": "新浏览器",
       "newTab": "新标签页",
       "notesCopied": "注释已复制",
       "notesHint": "选择接收当前注释的智能体会话",
@@ -2462,7 +2460,6 @@
       "terminal": "终端",
       "terminalName": "终端名称",
       "unsavedMarkdown": "未保存的 Markdown 更改",
-      "urlPrompt": "输入 URL，或留空以新建标签页",
       "allowAutoClose": "允许自动关闭",
       "renameTerminalFailed": "无法重命名终端。{{reason}}"
     },

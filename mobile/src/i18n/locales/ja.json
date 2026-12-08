@@ -2430,7 +2430,6 @@
       "openingWorkspace": "ワークスペースを開いています…"
     },
     "sheets": {
-      "browserUpdateRequired": "モバイルでのブラウザストリーミングにはデスクトップの更新が必要です。",
       "chat": "チャット",
       "copyAllAndLeave": "すべてコピーして戻る",
       "copyDraftsFailed": "下書きをコピーできませんでした。",
@@ -2445,7 +2444,6 @@
       "file": "ファイル",
       "markdown": "Markdown",
       "markdownNote": "Markdown ノート",
-      "newBrowser": "新規ブラウザ",
       "newTab": "新規タブ",
       "notesCopied": "メモをコピーしました。",
       "notesHint": "現在のメモの送信先となる Agent セッションを選択してください。",
@@ -2456,7 +2454,6 @@
       "terminal": "ターミナル",
       "terminalName": "ターミナル名",
       "unsavedMarkdown": "Markdown の未保存の変更",
-      "urlPrompt": "URL を入力してください。空欄のままにすると新規タブが開きます。",
       "allowAutoClose": "自動終了を許可",
       "renameTerminalFailed": "ターミナルの名前を変更できませんでした。{{reason}}"
     },

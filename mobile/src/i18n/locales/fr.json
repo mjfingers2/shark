@@ -2504,7 +2504,6 @@
       "openingWorkspace": "Ouverture de l'espace de travail"
     },
     "sheets": {
-      "browserUpdateRequired": "Mettez à jour Shark sur l'ordinateur pour diffuser le navigateur sur mobile",
       "chat": "Chat",
       "copyAllAndLeave": "Tout copier et quitter",
       "copyDraftsFailed": "Impossible de copier les brouillons",
@@ -2519,7 +2518,6 @@
       "file": "Fichier",
       "markdown": "Markdown",
       "markdownNote": "Note Markdown",
-      "newBrowser": "Nouveau navigateur",
       "newTab": "Nouvel onglet",
       "notesCopied": "Notes copiées",
       "notesHint": "Choisissez une session d'agent pour les notes actuelles.",
@@ -2530,7 +2528,6 @@
       "terminal": "Terminal",
       "terminalName": "Nom du terminal",
       "unsavedMarkdown": "Modifications Markdown non enregistrées",
-      "urlPrompt": "Saisissez une URL ou laissez le champ vide pour un nouvel onglet.",
       "allowAutoClose": "Autoriser la fermeture automatique",
       "renameTerminalFailed": "Impossible de renommer le terminal. {{reason}}"
     },

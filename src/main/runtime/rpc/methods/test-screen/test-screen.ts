@@ -5,7 +5,9 @@ import {
   TestScreenList,
   TestScreenRef,
   TestScreenRegisterMacApp,
-  TestScreenUnregisterMacApp
+  TestScreenUnregisterMacApp,
+  TestScreenWebPreview,
+  TestScreenWebPreviewClose
 } from '../../../../../shared/rpc-contract/test-screen/test-screen-params'
 import {
   callComputerSidecarAction,
@@ -20,6 +22,7 @@ import {
   toComputerActionCall,
   unregisterMacAppScreen
 } from '../../../../test-screen/test-screen-registry'
+import { closeDevPreview, openDevPreview } from '../../../../test-screen/dev-preview-proxy'
 
 // Shark: lets a paired phone see and drive the desktop's test screens (Mac app tabs and the
 // iOS simulator). Only the desktop can choose which Mac apps are shared; see test-screen-registry.
@@ -109,6 +112,21 @@ export const TEST_SCREEN_METHODS = [
         height: result.screenshot.height,
         title: title || screen.name
       }
+    }
+  }),
+  defineMethod({
+    name: 'testScreen.webPreview',
+    permission: 'workspace',
+    params: TestScreenWebPreview,
+    handler: async (params) => openDevPreview(params.url)
+  }),
+  defineMethod({
+    name: 'testScreen.webPreviewClose',
+    permission: 'workspace',
+    params: TestScreenWebPreviewClose,
+    handler: async (params) => {
+      closeDevPreview(params.id)
+      return { ok: true as const }
     }
   }),
   defineMethod({

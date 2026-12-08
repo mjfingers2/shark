@@ -19,6 +19,8 @@ const frameReplySchema = z.looseObject({
 
 const okReplySchema = z.looseObject({ ok: z.literal(true) })
 
+const webPreviewReplySchema = z.looseObject({ id: z.string(), url: z.string() })
+
 export const testScreenListRead = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'test-screen.list',
@@ -46,5 +48,25 @@ export const testScreenInputSend = bindDeferredRpcOperation(
     acceptance: 'require-result-or-throw-message',
     barrier: 'after-caller-barrier',
     read: rpcResultVariant('test-screen-input', okReplySchema)
+  })
+)
+
+export const testScreenWebPreviewOpen = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'test-screen.web-preview',
+    method: 'testScreen.webPreview',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('test-screen-web-preview', webPreviewReplySchema)
+  })
+)
+
+export const testScreenWebPreviewClose = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'test-screen.web-preview-close',
+    method: 'testScreen.webPreviewClose',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('test-screen-web-preview-close', okReplySchema)
   })
 )

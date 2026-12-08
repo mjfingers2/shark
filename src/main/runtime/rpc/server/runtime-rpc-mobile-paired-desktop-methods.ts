@@ -40,6 +40,8 @@ export const PAIRED_DESKTOP_METHODS = [
   'testScreen.list',
   'testScreen.frame',
   'testScreen.input',
+  'testScreen.webPreview',
+  'testScreen.webPreviewClose',
   'diagnostics.memory',
   'stats.summary',
   'ui.get',

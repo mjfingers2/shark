@@ -33,3 +33,8 @@ export const TestScreenAction = z.discriminatedUnion('kind', [
 ])
 
 export const TestScreenInput = TestScreenRef.extend({ action: TestScreenAction })
+
+// Shark: the phone opens the dev server itself, so it asks for an address it can reach.
+export const TestScreenWebPreview = z.object({ url: z.string().min(1).max(2000) })
+
+export const TestScreenWebPreviewClose = z.object({ id: z.string().min(1).max(32) })
