@@ -179,8 +179,8 @@ export function MobileSessionHeader({
               />
             )}
           </View>
-            {tabsInTopBar ? null : tabStrip}
         </Animated.View>
+        {tabsInTopBar ? null : tabStrip}
         {showRefreshLine ? <NavBarRefreshLine /> : null}
       </SafeAreaView>
       <MobileSessionHeaderMoreMenu
