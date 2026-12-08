@@ -32,30 +32,46 @@ export function MobileTestScreenSheets({
   const [preview, setPreview] = useState<MobileWebPreview | null>(null)
   const [target, setTarget] = useState<MobileTestScreenTarget | null>(null)
 
-  const openPreview = (typed: string) => {
+  // Why: the typed address is kept so "open from outside" can ask for the same page again.
+  const [typedUrl, setTypedUrl] = useState('')
+
+  const askFor = (typed: string, outside: boolean) => {
     if (!client) {
       return
     }
+    // Why: a tunnel takes a few seconds to come up, longer than a Wi-Fi address does.
     testScreenWebPreviewOpen
-      .request(client, { url: typed }, { timeoutMs: 15_000 })
+      .request(client, { url: typed, outside }, { timeoutMs: outside ? 45_000 : 15_000 })
       .then((response) => testScreenWebPreviewOpen.interpret(response))
       .then((reply) => {
         setAskingUrl(false)
-        setPreview({ id: reply.id, url: reply.url })
+        setTypedUrl(typed)
+        setPreview({ id: reply.id, url: reply.url, outside })
       })
       .catch((openError: unknown) => {
         showToast(openError instanceof Error ? openError.message : String(openError), 2600)
       })
   }
 
+  const releasePreview = (open: MobileWebPreview | null) => {
+    if (client && open) {
+      void testScreenWebPreviewClose
+        .request(client, { id: open.id, outside: open.outside }, { timeoutMs: 8_000 })
+        .catch(() => undefined)
+    }
+  }
+
   const closePreview = () => {
     const open = preview
     setPreview(null)
-    if (client && open) {
-      void testScreenWebPreviewClose
-        .request(client, { id: open.id }, { timeoutMs: 8_000 })
-        .catch(() => undefined)
-    }
+    releasePreview(open)
+  }
+
+  const openOutside = () => {
+    const open = preview
+    setPreview(null)
+    releasePreview(open)
+    askFor(typedUrl, true)
   }
 
   return (
@@ -83,10 +99,14 @@ export function MobileTestScreenSheets({
         selectTextOnFocus
         // The session page reports 'web', where RN Web maps 'url' to the URL keyboard.
         keyboardType={Platform.OS === 'android' ? 'default' : 'url'}
-        onSubmit={openPreview}
+        onSubmit={(typed) => askFor(typed, false)}
         onCancel={() => setAskingUrl(false)}
       />
-      <MobileWebPreviewScreen preview={preview} onClose={closePreview} />
+      <MobileWebPreviewScreen
+        preview={preview}
+        onClose={closePreview}
+        onOpenOutside={openOutside}
+      />
       <MobileTestScreenViewer
         client={client}
         worktreeId={worktreeId}

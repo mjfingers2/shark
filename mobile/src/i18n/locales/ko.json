@@ -4359,7 +4359,13 @@
       "typeHint": "앱에 글자 입력",
       "connecting": "화면을 불러오는 중…",
       "openOnComputer": "아이폰이나 맥 앱을 여기서 테스트하려면, 먼저 컴퓨터의 Shark 에서 여세요 (+ → 테스트 화면).",
-      "updateComputer": "컴퓨터의 Shark 를 업데이트하면 아이폰·맥 앱 화면을 여기서 볼 수 있어요."
+      "updateComputer": "컴퓨터의 Shark 를 업데이트하면 아이폰·맥 앱 화면을 여기서 볼 수 있어요.",
+      "reload": "새로고침",
+      "webPrompt": "이 기기에서 열기",
+      "webPromptHint": "개발 서버 포트를 쓰세요. 예: 5173. localhost 주소를 그대로 써도 돼요.",
+      "webPreviewFailed": "페이지를 못 열었어요. 개발 서버가 켜져 있는지 확인하고, 다른 네트워크라면 '집 밖에서 열기'를 눌러 보세요.",
+      "webPreviewOutsideFailed": "페이지를 못 열었어요. 컴퓨터에서 개발 서버가 켜져 있는지 확인하세요.",
+      "openOutside": "집 밖에서 열기"
     }
   },
   "browserShell": {

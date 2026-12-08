@@ -8,7 +8,7 @@ import { themedStyleSheet } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { TestScreenWebFrame } from './TestScreenWebFrame'
 
-export type MobileWebPreview = { id: string; url: string }
+export type MobileWebPreview = { id: string; url: string; outside: boolean }
 
 /**
  * Shark: the web test screen as the phone runs it. The page loads straight from the computer's
@@ -16,10 +16,13 @@ export type MobileWebPreview = { id: string; url: string }
  */
 export function MobileWebPreviewScreen({
   preview,
-  onClose
+  onClose,
+  onOpenOutside
 }: {
   preview: MobileWebPreview | null
   onClose: () => void
+  /** Asks the computer for an address that works away from its Wi-Fi. */
+  onOpenOutside: () => void
 }) {
   useMobileColorScheme()
   const t = useMobileTranslation()
@@ -94,14 +97,30 @@ export function MobileWebPreviewScreen({
           {failure ? (
             <View style={styles.failure}>
               <Text style={styles.failureText}>
-                {t(
-                  'shark.testScreen.webPreviewFailed',
-                  'The page did not load. Check that the dev server is running and that this device is on the same Wi-Fi as the computer.'
-                )}
+                {preview?.outside === true
+                  ? t(
+                      'shark.testScreen.webPreviewOutsideFailed',
+                      'The page did not load. Check that the dev server is running on the computer.'
+                    )
+                  : t(
+                      'shark.testScreen.webPreviewFailed',
+                      'The page did not load. Check that the dev server is running, or open it from outside the house if this device is on another network.'
+                    )}
               </Text>
               <Text style={styles.failureDetail} numberOfLines={2}>
                 {failure}
               </Text>
+              {preview?.outside === false ? (
+                <Pressable
+                  onPress={onOpenOutside}
+                  accessibilityRole="button"
+                  style={styles.failureAction}
+                >
+                  <Text style={styles.failureActionText}>
+                    {t('shark.testScreen.openOutside', 'Open from outside the house')}
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
         </View>
@@ -151,6 +170,15 @@ const styles = themedStyleSheet(() => ({
   },
   failureText: { color: colors.textPrimary, fontSize: typography.bodySize },
   failureDetail: { color: colors.textSecondary, fontSize: typography.metaSize },
+  failureAction: {
+    marginTop: spacing.sm,
+    alignSelf: 'flex-start',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.control,
+    backgroundColor: colors.bgBase
+  },
+  failureActionText: { color: colors.textPrimary, fontSize: typography.bodySize },
   floatingButton: {
     position: 'absolute',
     right: spacing.md,

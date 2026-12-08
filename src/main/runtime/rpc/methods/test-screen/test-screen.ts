@@ -22,7 +22,7 @@ import {
   toComputerActionCall,
   unregisterMacAppScreen
 } from '../../../../test-screen/test-screen-registry'
-import { closeDevPreview, openDevPreview } from '../../../../test-screen/dev-preview-proxy'
+import { closeWebPreview, openWebPreview } from '../../../../test-screen/web-preview'
 
 // Shark: lets a paired phone see and drive the desktop's test screens (Mac app tabs and the
 // iOS simulator). Only the desktop can choose which Mac apps are shared; see test-screen-registry.
@@ -118,14 +118,14 @@ export const TEST_SCREEN_METHODS = [
     name: 'testScreen.webPreview',
     permission: 'workspace',
     params: TestScreenWebPreview,
-    handler: async (params) => openDevPreview(params.url)
+    handler: async (params) => openWebPreview(params.url, params.outside === true)
   }),
   defineMethod({
     name: 'testScreen.webPreviewClose',
     permission: 'workspace',
     params: TestScreenWebPreviewClose,
     handler: async (params) => {
-      closeDevPreview(params.id)
+      closeWebPreview(params.id, params.outside === true)
       return { ok: true as const }
     }
   }),

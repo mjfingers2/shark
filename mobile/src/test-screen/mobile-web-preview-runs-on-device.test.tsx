@@ -67,8 +67,9 @@ describe('the web test screen on the phone', () => {
     frames.polls = 0
     render(
       createElement(MobileWebPreviewScreen, {
-        preview: { id: '5173', url: 'http://192.168.0.42:51733/play' },
-        onClose: () => undefined
+        preview: { id: '5173', url: 'http://192.168.0.42:51733/play', outside: false },
+        onClose: () => undefined,
+        onOpenOutside: () => undefined
       })
     )
     expect(webView.urls).toEqual(['http://192.168.0.42:51733/play'])
@@ -77,7 +78,13 @@ describe('the web test screen on the phone', () => {
 
   it('shows nothing while no preview is open', () => {
     webView.urls.length = 0
-    render(createElement(MobileWebPreviewScreen, { preview: null, onClose: () => undefined }))
+    render(
+      createElement(MobileWebPreviewScreen, {
+        preview: null,
+        onClose: () => undefined,
+        onOpenOutside: () => undefined
+      })
+    )
     expect(webView.urls).toEqual([])
   })
 
@@ -92,5 +99,17 @@ describe('the web test screen on the phone', () => {
       })
     )
     expect(frames.polls).toBeGreaterThan(0)
+  })
+
+  it('loads the tunnel address when opened from outside the house', () => {
+    webView.urls.length = 0
+    render(
+      createElement(MobileWebPreviewScreen, {
+        preview: { id: '5173', url: 'https://windy-lake-42.trycloudflare.com/', outside: true },
+        onClose: () => undefined,
+        onOpenOutside: () => undefined
+      })
+    )
+    expect(webView.urls).toEqual(['https://windy-lake-42.trycloudflare.com/'])
   })
 })
