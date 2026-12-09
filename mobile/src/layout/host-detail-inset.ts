@@ -2,9 +2,8 @@ import { createContext, useContext } from 'react'
 import type { SharedValue } from 'react-native-reanimated'
 
 /**
- * How far the detail pane's content must start from the window's left edge so the floating sidebar
- * card never covers it. Null while nothing floats over the detail, or while the layout pads the
- * whole pane instead.
+ * How far the detail pane's content sits from the window's left edge while a floating sidebar card
+ * lies over it. Null when nothing floats there.
  */
 export const HostDetailInsetContext = createContext<SharedValue<number> | null>(null)
 
@@ -13,10 +12,14 @@ export function useHostDetailInset(): SharedValue<number> | null {
 }
 
 /**
- * Whether the screen on `pathname` indents its own content around a floating sidebar card. Such a
- * screen keeps its bars and surfaces running the window's full width, with the card over them; every
- * other screen lets the layout pad the whole detail pane instead.
+ * Stretches a bar back under the floating card without moving what it holds: the band starts
+ * `inset` further left and takes that width back as padding, so only its surface runs on behind the
+ * card. A zero or unusable inset leaves the bar exactly where it was.
  */
-export function shouldScreenOwnSidebarInset(pathname: string): boolean {
-  return /\/session(\/|$)/.test(pathname)
+export function bandBehindCardStyle(inset: number): { marginLeft: number; paddingLeft: number } {
+  'worklet'
+  if (!Number.isFinite(inset) || inset <= 0) {
+    return { marginLeft: 0, paddingLeft: 0 }
+  }
+  return { marginLeft: -inset, paddingLeft: inset }
 }

@@ -1,5 +1,4 @@
 import { View, Text, Pressable } from 'react-native'
-import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { AlertTriangle, X } from 'lucide-react-native'
 import { SessionDockColumn } from './SessionDockColumn'
 import { dismissMobileSessionCreateWarningState } from './tabs/mobile-session-create-warning-state'
@@ -12,7 +11,6 @@ import { MobileSessionActiveContent } from './MobileSessionActiveContent'
 import { MobileSessionCommandDock } from './MobileSessionCommandDock'
 import { MobileDictationLiveContext } from '../dictation/mobile-dictation-live-context'
 import { useMobileDictationLive } from '../dictation/use-mobile-dictation-live'
-import { useHostDetailInset } from '../layout/host-detail-inset'
 
 export function MobileSessionContentRow({ controller }: { controller: MobileSessionController }) {
   useMobileColorScheme()
@@ -32,17 +30,8 @@ export function MobileSessionContentRow({ controller }: { controller: MobileSess
     handleSessionContentRowLayout
   } = controller
   const dictationLive = useMobileDictationLive(dictation, cancelDictation, hostId)
-  // The same card the header clears: this row's surface still reaches the window's left edge.
-  const detailInset = useHostDetailInset()
-  const sidebarInsetStyle = useAnimatedStyle(
-    () => ({ paddingLeft: detailInset ? detailInset.value : 0 }),
-    [detailInset]
-  )
   return (
-    <Animated.View
-      style={[styles.sessionContentRow, sidebarInsetStyle]}
-      onLayout={handleSessionContentRowLayout}
-    >
+    <View style={styles.sessionContentRow} onLayout={handleSessionContentRowLayout}>
       <View style={styles.sessionContentMain}>
         {createWarning ? (
           <View style={styles.createWarningBanner}>
@@ -77,6 +66,6 @@ export function MobileSessionContentRow({ controller }: { controller: MobileSess
           onRequestClose={() => setActivePanel(null)}
         />
       )}
-    </Animated.View>
+    </View>
   )
 }

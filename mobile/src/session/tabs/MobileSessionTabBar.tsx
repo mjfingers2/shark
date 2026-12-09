@@ -12,7 +12,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { triggerMediumImpact, triggerSelection } from '../../platform/haptics/haptics'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
-import { useHostDetailInset } from '../../layout/host-detail-inset'
+import { bandBehindCardStyle, useHostDetailInset } from '../../layout/host-detail-inset'
 import { AgentStateDot } from '../../agents/presentation/AgentStateDot'
 import { ArrivalFade } from '../../components/motion/ArrivalFade'
 import { useDrawerReducedMotion } from '../../components/bottom-drawer/bottom-drawer-constants'
@@ -80,7 +80,7 @@ export function MobileSessionTabBar({
   // A floating sidebar card lies over this bar's left end; its tabs start clear of the card.
   const detailInset = useHostDetailInset()
   const sidebarInsetStyle = useAnimatedStyle(
-    () => ({ paddingLeft: detailInset ? detailInset.value : 0 }),
+    () => bandBehindCardStyle(detailInset ? detailInset.value : 0),
     [detailInset]
   )
   const {
