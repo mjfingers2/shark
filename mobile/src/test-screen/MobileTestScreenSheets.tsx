@@ -46,7 +46,7 @@ export function MobileTestScreenSheets({
       .then((reply) => {
         setAskingUrl(false)
         setTypedUrl(typed)
-        setPreview({ id: reply.id, url: reply.url, outside })
+        setPreview({ id: reply.id, url: reply.url, outside, local: reply.local })
       })
       .catch((openError: unknown) => {
         showToast(openError instanceof Error ? openError.message : String(openError), 2600)
@@ -91,7 +91,7 @@ export function MobileTestScreenSheets({
         title={t('shark.testScreen.webPrompt', 'Open on this device')}
         message={t(
           'shark.testScreen.webPromptHint',
-          'Type the dev server port, for example 5173, or its localhost address.'
+          'Type any web address, or the dev server port on the computer, for example 5173.'
         )}
         defaultValue=""
         placeholder="5173"
