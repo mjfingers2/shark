@@ -14,9 +14,10 @@ const DOCKED_CLASS_NAME = 'bg-worktree-sidebar'
  * what lies behind, a thin rim, and light along the top edge.
  */
 export const FLOATING_SIDEBAR_COLUMN_CLASS_NAME =
-  'fixed top-1.5 bottom-2 left-2 z-30 flex flex-col overflow-hidden rounded-[18px] border border-black/10 dark:border-white/10 bg-worktree-sidebar/80 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_32px_rgba(0,0,0,0.3)]'
-// The list inside the open card is see-through; the folded strip keeps the tint while it slides shut.
-const FLOATING_OPEN_CLASS_NAME = 'bg-transparent'
+  'fixed top-1.5 bottom-2 left-2 z-30 flex flex-col rounded-[18px] border border-black/10 dark:border-white/10 bg-worktree-sidebar/80 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_32px_rgba(0,0,0,0.3)]'
+// The list inside the open card is see-through and rounds its own foot: the card no longer clips, so
+// its resize edge can reach past it. The folded strip keeps the tint while it slides shut.
+const FLOATING_OPEN_CLASS_NAME = 'bg-transparent rounded-b-[17px]'
 const FLOATING_FOLDED_CLASS_NAME = 'bg-worktree-sidebar/80'
 // Why: a drag resize writes the width every frame, so easing it there would make the card lag the pointer.
 const MOTION_CLASS_NAME = 'transition-[width] duration-200 ease-out motion-reduce:transition-none'

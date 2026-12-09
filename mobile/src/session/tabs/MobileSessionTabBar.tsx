@@ -12,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { triggerMediumImpact, triggerSelection } from '../../platform/haptics/haptics'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { useHostDetailInset } from '../../layout/host-detail-inset'
 import { AgentStateDot } from '../../agents/presentation/AgentStateDot'
 import { ArrivalFade } from '../../components/motion/ArrivalFade'
 import { useDrawerReducedMotion } from '../../components/bottom-drawer/bottom-drawer-constants'
@@ -76,6 +77,12 @@ export function MobileSessionTabBar({
 }) {
   useMobileColorScheme()
   const t = useMobileTranslation()
+  // A floating sidebar card lies over this bar's left end; its tabs start clear of the card.
+  const detailInset = useHostDetailInset()
+  const sidebarInsetStyle = useAnimatedStyle(
+    () => ({ paddingLeft: detailInset ? detailInset.value : 0 }),
+    [detailInset]
+  )
   const {
     activeSessionTabId,
     connState,
@@ -189,7 +196,16 @@ export function MobileSessionTabBar({
   }
 
   return (
-    <View ref={keepsKeyboard} style={inTopBar ? styles.barInTopBar : styles.bar}>
+    <Animated.View
+      ref={keepsKeyboard}
+      style={[
+        inTopBar ? styles.barInTopBar : styles.bar,
+        // The strip's surface runs the window's full width under a floating sidebar card; only its
+        // tabs start beside the card, so the bar reads as one band passing behind it.
+        !inTopBar && detailInset ? styles.barBehindCard : null,
+        !inTopBar ? sidebarInsetStyle : null
+      ]}
+    >
       {/* pan-y keeps vertical touches with the page on the web. */}
       <GestureDetector gesture={pan} touchAction="pan-y">
         <View
@@ -286,11 +302,14 @@ export function MobileSessionTabBar({
         visible={sheetOpen}
         onClose={() => setSheetOpen(false)}
       />
-    </View>
+    </Animated.View>
   )
 }
 
 const styles = themedStyleSheet(() => ({
+  barBehindCard: {
+    backgroundColor: colors.bgRaised
+  },
   bar: {
     height: 44,
     flexDirection: 'row',

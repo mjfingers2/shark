@@ -188,7 +188,7 @@ function Sidebar({
       <div className="relative flex min-h-0 flex-shrink-0 scrollbar-sleek-parent">
         <div
           ref={sidebarRef}
-          data-floating-sidebar-card={sidebarLayout === 'floating' ? '' : undefined}
+          data-floating-sidebar-card={sidebarLayout === 'docked' ? undefined : ''}
           className={cn(
             'relative min-h-0 flex-shrink-0 flex flex-col overflow-hidden',
             getSidebarCardClassName(sidebarLayout, sidebarOpen, isResizing)
@@ -285,6 +285,8 @@ function Sidebar({
               data-sidebar-resize-handle=""
               className={cn(
                 WORKTREE_SIDEBAR_RESIZE_HANDLE_CLASS_NAME,
+                // Shark: a floating card's edge is a 16px strip across it, easy to grab.
+                sidebarLayout !== 'docked' && 'w-4',
                 drawerCoversSeam && WORKTREE_SIDEBAR_RESIZE_HANDLE_UNDER_DRAWER_CLASS_NAME,
                 isResizing && 'bg-ring/10'
               )}

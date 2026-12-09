@@ -213,7 +213,8 @@ function RightSidebarInner(): React.JSX.Element {
       <div
         className={cn(
           'flex flex-col flex-1 min-w-0 overflow-hidden',
-          overPanes ? 'bg-transparent' : 'bg-sidebar'
+          // The card no longer clips, so its panel rounds its own corners.
+          overPanes ? 'bg-transparent rounded-[17px]' : 'bg-sidebar'
         )}
         style={{
           borderLeft: rightSidebarOpen && !overPanes ? '1px solid var(--sidebar-border)' : 'none'
@@ -244,12 +245,16 @@ function RightSidebarInner(): React.JSX.Element {
         )}
 
         {panelContent}
-
-        <div
-          className="absolute top-0 left-0 w-1 h-full cursor-col-resize hover:bg-ring/20 active:bg-ring/30 transition-colors z-10"
-          onMouseDown={onResizeStart}
-        />
       </div>
+      {/* Outside the panel, which clips: a floating card's edge is a 16px strip across it, easy to grab. */}
+      <div
+        data-right-sidebar-resize-handle=""
+        className={cn(
+          'absolute top-0 h-full cursor-col-resize hover:bg-ring/20 active:bg-ring/30 transition-colors z-10',
+          overPanes ? '-left-[9px] w-4' : 'left-0 w-1'
+        )}
+        onMouseDown={onResizeStart}
+      />
 
       {activityBarPosition === 'side' && (
         <ContextMenu>

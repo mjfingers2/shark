@@ -11,7 +11,9 @@ import { MobileSharkActionsButton } from '../shark-actions/MobileSharkActionsBut
 import { MobileSessionTabBar } from './tabs/MobileSessionTabBar'
 import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
 import type { SessionTitleCard } from './tabs/use-session-title-card'
+import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { styles } from './mobile-session-styles'
+import { useHostDetailInset } from '../layout/host-detail-inset'
 import { spacing } from '../theme/mobile-theme'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -30,6 +32,13 @@ export function MobileSessionHeader({
 }) {
   useMobileColorScheme()
   const t = useMobileTranslation()
+  // A floating sidebar card lies over this screen's left edge; the chrome's contents start clear of
+  // it while its background and the line under the tabs still run the window's full width.
+  const detailInset = useHostDetailInset()
+  const sidebarInsetStyle = useAnimatedStyle(
+    () => ({ paddingLeft: detailInset ? detailInset.value : 0 }),
+    [detailInset]
+  )
   const {
     hostId,
     worktreeId,
@@ -141,34 +150,36 @@ export function MobileSessionHeader({
         ]}
         edges={topChrome.space ? [] : ['top']}
       >
-        <View
-          // Sideways the row is a different bar, so rotating measures a fresh one.
-          key={tabsInTopBar ? 'tab-row' : 'nav-bar'}
-          ref={details.barRef}
-          style={tabsInTopBar ? styles.sessionTopBar : undefined}
-          onLayout={(event) => {
-            details.onAnchorLayout()
-            const width = event.nativeEvent.layout.width
-            setHeaderWidth((previous) => (previous === width ? previous : width))
-          }}
-        >
-          {tabsInTopBar ? (
-            // NavBar centres its title; sideways, the tabs take the row's spare width instead.
-            <>
-              <View style={barStyles.group}>{leading}</View>
-              {titleBlock}
-              {tabStrip}
-              <View style={barStyles.group}>{trailing}</View>
-            </>
-          ) : (
-            <NavBar
-              leading={leading}
-              center={titleBlock}
-              trailing={trailing}
-              style={barStyles.inChrome}
-            />
-          )}
-        </View>
+        <Animated.View style={sidebarInsetStyle}>
+          <View
+            // Sideways the row is a different bar, so rotating measures a fresh one.
+            key={tabsInTopBar ? 'tab-row' : 'nav-bar'}
+            ref={details.barRef}
+            style={tabsInTopBar ? styles.sessionTopBar : undefined}
+            onLayout={(event) => {
+              details.onAnchorLayout()
+              const width = event.nativeEvent.layout.width
+              setHeaderWidth((previous) => (previous === width ? previous : width))
+            }}
+          >
+            {tabsInTopBar ? (
+              // NavBar centres its title; sideways, the tabs take the row's spare width instead.
+              <>
+                <View style={barStyles.group}>{leading}</View>
+                {titleBlock}
+                {tabStrip}
+                <View style={barStyles.group}>{trailing}</View>
+              </>
+            ) : (
+              <NavBar
+                leading={leading}
+                center={titleBlock}
+                trailing={trailing}
+                style={barStyles.inChrome}
+              />
+            )}
+          </View>
+        </Animated.View>
         {tabsInTopBar ? null : tabStrip}
         {showRefreshLine ? <NavBarRefreshLine /> : null}
       </SafeAreaView>

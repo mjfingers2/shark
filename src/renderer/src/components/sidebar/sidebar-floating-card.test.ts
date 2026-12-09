@@ -15,6 +15,8 @@ describe('FLOATING_SIDEBAR_COLUMN_CLASS_NAME', () => {
     expect(FLOATING_SIDEBAR_COLUMN_CLASS_NAME).toContain('bottom-2')
     expect(FLOATING_SIDEBAR_COLUMN_CLASS_NAME).toContain('rounded-[18px]')
     expect(FLOATING_SIDEBAR_COLUMN_CLASS_NAME).toContain('backdrop-blur-2xl')
+    // Clipping would cut off the resize edge that reaches past the card.
+    expect(FLOATING_SIDEBAR_COLUMN_CLASS_NAME).not.toContain('overflow-hidden')
   })
 })
 
