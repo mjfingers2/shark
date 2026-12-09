@@ -19,7 +19,12 @@ const frameReplySchema = z.looseObject({
 
 const okReplySchema = z.looseObject({ ok: z.literal(true) })
 
-const webPreviewReplySchema = z.looseObject({ id: z.string(), url: z.string() })
+const webPreviewReplySchema = z.looseObject({
+  id: z.string(),
+  url: z.string(),
+  // Why: only a dev server on the computer can be reopened through a tunnel.
+  local: z.boolean().catch(true)
+})
 
 export const testScreenListRead = bindDeferredRpcOperation(
   defineRpcOperation({

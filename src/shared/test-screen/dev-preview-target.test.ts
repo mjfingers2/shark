@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildDevPreviewUrl,
   parseDevPreviewTarget,
+  parseWebTestTarget,
   pickLanAddress
 } from './dev-preview-target'
 
@@ -17,7 +18,7 @@ describe('parseDevPreviewTarget', () => {
     expect(parseDevPreviewTarget('5173')).toEqual({ port: 5173, path: '/' })
   })
 
-  it('refuses a site that is not a local dev server', () => {
+  it('answers null for a site, which needs no relay', () => {
     expect(parseDevPreviewTarget('https://example.com')).toBeNull()
   })
 
@@ -69,5 +70,44 @@ describe('buildDevPreviewUrl', () => {
 
   it('adds the missing leading slash', () => {
     expect(buildDevPreviewUrl('192.168.0.42', 51733, 'play')).toBe('http://192.168.0.42:51733/play')
+  })
+})
+
+describe('parseWebTestTarget', () => {
+  it('reads a dev server on this computer', () => {
+    expect(parseWebTestTarget('localhost:5173/play')).toEqual({
+      kind: 'local',
+      port: 5173,
+      path: '/play'
+    })
+  })
+
+  it('reads an ordinary site the phone can open by itself', () => {
+    expect(parseWebTestTarget('https://my-game.vercel.app/play')).toEqual({
+      kind: 'remote',
+      url: 'https://my-game.vercel.app/play'
+    })
+  })
+
+  it('adds https to a site typed without one', () => {
+    expect(parseWebTestTarget('example.com')).toEqual({
+      kind: 'remote',
+      url: 'https://example.com/'
+    })
+  })
+
+  it('keeps http when the user asked for it', () => {
+    expect(parseWebTestTarget('http://example.com/a')).toEqual({
+      kind: 'remote',
+      url: 'http://example.com/a'
+    })
+  })
+
+  it('refuses a typo that is neither a port nor a site', () => {
+    expect(parseWebTestTarget('5173x')).toBeNull()
+  })
+
+  it('refuses a scheme that is not the web', () => {
+    expect(parseWebTestTarget('file:///etc/passwd')).toBeNull()
   })
 })

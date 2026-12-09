@@ -1,7 +1,13 @@
-// Shark: turns what the user typed into a dev server port, and works out the address an
-// iPad on the same Wi-Fi can open. Pure on purpose, so the proxy shell stays thin.
+// Shark: turns what the user typed into either a dev server on this computer or an ordinary
+// web address, and works out the address an iPad on the same Wi-Fi can open. Pure on purpose,
+// so the proxy shell stays thin.
 
 export type DevPreviewTarget = { port: number; path: string }
+
+/** What the user typed: a server on this computer, or any other site the phone can open itself. */
+export type WebTestTarget =
+  | { kind: 'local'; port: number; path: string }
+  | { kind: 'remote'; url: string }
 
 export type NetworkInterfaceAddress = {
   address: string
@@ -27,37 +33,61 @@ function normalizePath(pathname: string, search: string): string {
   return path.startsWith('/') ? path : `/${path}`
 }
 
-/**
- * Reads "5173", "localhost:5173", "127.0.0.1:5173/play" or a full URL.
- * Returns null for anything that is not a local dev server.
- */
-export function parseDevPreviewTarget(input: string): DevPreviewTarget | null {
-  const trimmed = input.trim()
-  if (trimmed === '') {
-    return null
-  }
-  const bare = readPort(trimmed)
-  if (bare !== null) {
-    return { port: bare, path: '/' }
-  }
-  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `http://${trimmed}`
+function readUrl(trimmed: string): URL | null {
+  // Why: people type "example.com" far more often than they type the scheme.
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
+  const guessed = hasScheme ? trimmed : `https://${trimmed}`
   let url: URL
   try {
-    url = new URL(withScheme)
+    url = new URL(guessed)
   } catch {
     return null
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     return null
   }
-  if (!LOCAL_HOSTS.has(url.hostname.toLowerCase())) {
+  // Why: a bare "localhost:5173" parses as the "localhost:" scheme, so it needs http, not https.
+  if (!hasScheme && LOCAL_HOSTS.has(url.hostname.toLowerCase())) {
+    return readUrl(`http://${trimmed}`)
+  }
+  return url
+}
+
+function looksLikeASite(hostname: string): boolean {
+  // Why: without this a typo such as "5173x" would be opened as a web address.
+  return hostname.includes('.') || hostname.startsWith('[')
+}
+
+/**
+ * Reads "5173", "localhost:5173", "example.com", "https://my-game.vercel.app/play" and the like.
+ * Returns null when it is neither a dev server on this computer nor a usable web address.
+ */
+export function parseWebTestTarget(input: string): WebTestTarget | null {
+  const trimmed = input.trim()
+  if (trimmed === '') {
     return null
   }
-  const port = readPort(url.port)
-  if (port === null) {
+  const bare = readPort(trimmed)
+  if (bare !== null) {
+    return { kind: 'local', port: bare, path: '/' }
+  }
+  const url = readUrl(trimmed)
+  if (!url) {
     return null
   }
-  return { port, path: normalizePath(url.pathname, url.search) }
+  if (LOCAL_HOSTS.has(url.hostname.toLowerCase())) {
+    const port = readPort(url.port)
+    return port === null
+      ? null
+      : { kind: 'local', port, path: normalizePath(url.pathname, url.search) }
+  }
+  return looksLikeASite(url.hostname) ? { kind: 'remote', url: url.toString() } : null
+}
+
+/** The dev-server-only reading, for the relay and the tunnel. */
+export function parseDevPreviewTarget(input: string): DevPreviewTarget | null {
+  const target = parseWebTestTarget(input)
+  return target?.kind === 'local' ? { port: target.port, path: target.path } : null
 }
 
 /**

@@ -8,7 +8,7 @@ import { themedStyleSheet } from '../theme/themed-styles'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { TestScreenWebFrame } from './TestScreenWebFrame'
 
-export type MobileWebPreview = { id: string; url: string; outside: boolean }
+export type MobileWebPreview = { id: string; url: string; outside: boolean; local: boolean }
 
 /**
  * Shark: the web test screen as the phone runs it. The page loads straight from the computer's
@@ -97,20 +97,22 @@ export function MobileWebPreviewScreen({
           {failure ? (
             <View style={styles.failure}>
               <Text style={styles.failureText}>
-                {preview?.outside === true
-                  ? t(
-                      'shark.testScreen.webPreviewOutsideFailed',
-                      'The page did not load. Check that the dev server is running on the computer.'
-                    )
-                  : t(
-                      'shark.testScreen.webPreviewFailed',
-                      'The page did not load. Check that the dev server is running, or open it from outside the house if this device is on another network.'
-                    )}
+                {preview?.local === false
+                  ? t('shark.testScreen.webPreviewSiteFailed', 'This page did not load.')
+                  : preview?.outside === true
+                    ? t(
+                        'shark.testScreen.webPreviewOutsideFailed',
+                        'The page did not load. Check that the dev server is running on the computer.'
+                      )
+                    : t(
+                        'shark.testScreen.webPreviewFailed',
+                        'The page did not load. Check that the dev server is running, or open it from outside the house if this device is on another network.'
+                      )}
               </Text>
               <Text style={styles.failureDetail} numberOfLines={2}>
                 {failure}
               </Text>
-              {preview?.outside === false ? (
+              {preview?.local === true && preview.outside === false ? (
                 <Pressable
                   onPress={onOpenOutside}
                   accessibilityRole="button"

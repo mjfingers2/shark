@@ -67,7 +67,7 @@ describe('the web test screen on the phone', () => {
     frames.polls = 0
     render(
       createElement(MobileWebPreviewScreen, {
-        preview: { id: '5173', url: 'http://192.168.0.42:51733/play', outside: false },
+        preview: { id: '5173', url: 'http://192.168.0.42:51733/play', outside: false, local: true },
         onClose: () => undefined,
         onOpenOutside: () => undefined
       })
@@ -105,11 +105,30 @@ describe('the web test screen on the phone', () => {
     webView.urls.length = 0
     render(
       createElement(MobileWebPreviewScreen, {
-        preview: { id: '5173', url: 'https://windy-lake-42.trycloudflare.com/', outside: true },
+        preview: { id: '5173', url: 'https://windy-lake-42.trycloudflare.com/', outside: true, local: true },
         onClose: () => undefined,
         onOpenOutside: () => undefined
       })
     )
     expect(webView.urls).toEqual(['https://windy-lake-42.trycloudflare.com/'])
+  })
+
+  it('opens an ordinary site straight in the WebView', () => {
+    webView.urls.length = 0
+    frames.polls = 0
+    render(
+      createElement(MobileWebPreviewScreen, {
+        preview: {
+          id: '',
+          url: 'https://my-game.vercel.app/play',
+          outside: false,
+          local: false
+        },
+        onClose: () => undefined,
+        onOpenOutside: () => undefined
+      })
+    )
+    expect(webView.urls).toEqual(['https://my-game.vercel.app/play'])
+    expect(frames.polls).toBe(0)
   })
 })
