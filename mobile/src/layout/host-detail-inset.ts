@@ -23,3 +23,24 @@ export function bandBehindCardStyle(inset: number): { marginLeft: number; paddin
   }
   return { marginLeft: -inset, paddingLeft: inset }
 }
+
+/**
+ * How far the floating card covers the host area the web page draws, in page points. Zero when no
+ * card lies over it. The page cannot see the native card, so the shell publishes this as the page's
+ * left safe-area inset and the page's own bars stretch back under it.
+ */
+export const HostDetailOverlapContext = createContext<number>(0)
+
+export function useHostDetailOverlap(): number {
+  return useContext(HostDetailOverlapContext)
+}
+
+/**
+ * Pulls a view back out of its parent's card padding so it spans the window again: a stretched flex
+ * child grows by the negative margin, so the view paints under the card and positions its own
+ * content from the inset it is told about. A zero or unusable inset leaves the view where it was.
+ */
+export function stretchUnderCardStyle(inset: number): { marginLeft: number } {
+  'worklet'
+  return { marginLeft: !Number.isFinite(inset) || inset <= 0 ? 0 : -inset }
+}

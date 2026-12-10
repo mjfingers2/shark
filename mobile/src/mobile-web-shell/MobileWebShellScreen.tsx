@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Linking, View } from 'react-native'
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useNavigation, useNavigationContainerRef, useRouter } from 'expo-router'
 import { OrcaMobileWebShellView } from '../../modules/orca-mobile-web-shell/src/index'
@@ -19,6 +20,11 @@ import { playPageHaptic } from './native-capabilities/page-haptics'
 import { useMobileWebShellBridge } from './page-document/use-mobile-web-shell-bridge'
 import type { MobileWebShellRuntime } from './session/mobile-web-shell-runtime'
 import { useKeyboardOcclusion } from '../platform/keyboard/keyboard-occlusion'
+import {
+  useHostDetailInset,
+  useHostDetailOverlap,
+  stretchUnderCardStyle
+} from '../layout/host-detail-inset'
 import { useNativeDeviceVerbs } from '../platform/use-native-device-verbs'
 import { useNativePdfViewer } from '../platform/pdf-viewing/native-pdf-view'
 import { useNativeImageActions } from '../platform/image-actions/native-image-actions'
@@ -49,6 +55,7 @@ import {
   type ShellOverlayLoad
 } from './presentation/shell-overlay-load'
 import {
+  insetsUnderFloatingCard,
   pageSafeAreaInsets,
   usePublishedSafeAreaInsets
 } from './page-geometry/page-safe-area-insets'
@@ -134,10 +141,23 @@ export function MobileWebShellScreen({
   // Edge-to-edge disables adjustResize and zeroes WebView IME insets, so visualViewport never shrinks; publish native keyboard height to the page.
   const keyboardInset = Math.max(0, useKeyboardOcclusion())
   const pageFold = usePageFoldDivision()
-  const pageInsets = pageSafeAreaInsets({
-    insets: pageFold.safeAreaInsets,
-    topCovered: noticeShown
-  })
+  // A floating sidebar card lies over this area: span the window again so the page's own bars paint
+  // behind the card, and hand the cover to the page as its left side.
+  const cardOverlap = useHostDetailOverlap()
+  const foldingOverlap = useHostDetailInset()
+  const noOverlap = useSharedValue(0)
+  const overlapValue = foldingOverlap ?? noOverlap
+  const underCardStyle = useAnimatedStyle(
+    () => stretchUnderCardStyle(overlapValue.value),
+    [overlapValue]
+  )
+  const pageInsets = insetsUnderFloatingCard(
+    pageSafeAreaInsets({
+      insets: pageFold.safeAreaInsets,
+      topCovered: noticeShown
+    }),
+    cardOverlap
+  )
   const readySessionId = state.kind === 'ready' ? state.sessionId : null
   const keyRail = useShellKeyRail({ sessionId: readySessionId, overlay, routeGrants })
   const {
@@ -348,71 +368,75 @@ export function MobileWebShellScreen({
     )
   }
   return (
-    <View
-      ref={pageFold.rootRef}
-      onLayout={pageFold.onRootLayout}
-      style={[
-        styles.shellRoot,
-        // The page pads system bars from init insets; a visible banner owns the status-bar strip.
-        { paddingTop: noticeShown ? insets.top : 0 },
-        overlay && { backgroundColor: 'transparent' }
-      ]}
-      testID="mobile-web-shell-ready"
-    >
-      {/* Keep update-failure notice above the working fallback page so dismissal leaves its document intact. */}
-      {updateNotice !== null && noticeShown && (
-        <HostRouteNoticeBanner
-          message={updateNoticeMessage(updateNotice)}
-          tone="failure"
-          onDismiss={() => setNoticeDismissedFor(state.sessionId)}
+    <Animated.View style={[styles.shellStretch, underCardStyle]}>
+      <View
+        ref={pageFold.rootRef}
+        onLayout={pageFold.onRootLayout}
+        style={[
+          styles.shellRoot,
+          // The page pads system bars from init insets; a visible banner owns the status-bar strip.
+          { paddingTop: noticeShown ? insets.top : 0 },
+          overlay && { backgroundColor: 'transparent' }
+        ]}
+        testID="mobile-web-shell-ready"
+      >
+        {/* Keep update-failure notice above the working fallback page so dismissal leaves its document intact. */}
+        {updateNotice !== null && noticeShown && (
+          <HostRouteNoticeBanner
+            message={updateNoticeMessage(updateNotice)}
+            tone="failure"
+            onDismiss={() => setNoticeDismissedFor(state.sessionId)}
+          />
+        )}
+        <OrcaMobileWebShellView
+          key={state.sessionId}
+          ref={bridge.viewRef}
+          // Overlays cannot cover the screen beneath; hide their opaque WebView until first paint.
+          style={[styles.shellView, overlay && pageFrame !== 'painted' && styles.unpaintedOverlay]}
+          onLayout={pageFold.onShellLayout}
+          generationDirectory={state.generationDirectory}
+          sessionId={state.sessionId}
+          bridgeEnabled={bridge.bridgeEnabled}
+          onBridgeMessage={bridge.onBridgeMessage}
+          backEdgeSwipe={backClaimed}
+          onBackEdgeSwipe={bridge.sendBack}
+          onExternalNavigation={(event) => {
+            const target = cancelledShellNavigationTarget(event.nativeEvent.url)
+            if (target === null) {
+              // Drop schemes outside the three allowed ones; shell-document URLs are already refused before this callback.
+              return
+            }
+            openUrlForPage(target)
+          }}
+          onLoadState={(event) => {
+            const parsed = parseMobileWebShellLoadState(event.nativeEvent)
+            if (parsed?.state === 'failed') {
+              reportShellFailure(parsed.reason, parsed.reclaimed === true)
+              return
+            }
+            // Load completion proves only response commit; start waiting for the page’s own first paint here.
+            if (parsed?.state === 'ready') {
+              reportDocumentLoaded()
+              return
+            }
+            // Cover on load start: the old document remains visible until the new one paints, before ready arrives.
+            if (parsed?.state === 'loading') {
+              reportDocumentStarted()
+            }
+          }}
         />
-      )}
-      <OrcaMobileWebShellView
-        key={state.sessionId}
-        ref={bridge.viewRef}
-        // Overlays cannot cover the screen beneath; hide their opaque WebView until first paint.
-        style={[styles.shellView, overlay && pageFrame !== 'painted' && styles.unpaintedOverlay]}
-        onLayout={pageFold.onShellLayout}
-        generationDirectory={state.generationDirectory}
-        sessionId={state.sessionId}
-        bridgeEnabled={bridge.bridgeEnabled}
-        onBridgeMessage={bridge.onBridgeMessage}
-        backEdgeSwipe={backClaimed}
-        onBackEdgeSwipe={bridge.sendBack}
-        onExternalNavigation={(event) => {
-          const target = cancelledShellNavigationTarget(event.nativeEvent.url)
-          if (target === null) {
-            // Drop schemes outside the three allowed ones; shell-document URLs are already refused before this callback.
-            return
-          }
-          openUrlForPage(target)
-        }}
-        onLoadState={(event) => {
-          const parsed = parseMobileWebShellLoadState(event.nativeEvent)
-          if (parsed?.state === 'failed') {
-            reportShellFailure(parsed.reason, parsed.reclaimed === true)
-            return
-          }
-          // Load completion proves only response commit; start waiting for the page’s own first paint here.
-          if (parsed?.state === 'ready') {
-            reportDocumentLoaded()
-            return
-          }
-          // Cover on load start: the old document remains visible until the new one paints, before ready arrives.
-          if (parsed?.state === 'loading') {
-            reportDocumentStarted()
-          }
-        }}
-      />
-      {overlay ? null : (
-        <ShellPageCover label={SHELL_OPENING_LABEL} visible={pageFrame === 'unpainted'} />
-      )}
-      <ShellDevFacts state={state} droppedBinaryFrames={droppedBinaryFrames} />
-    </View>
+        {overlay ? null : (
+          <ShellPageCover label={SHELL_OPENING_LABEL} visible={pageFrame === 'unpainted'} />
+        )}
+        <ShellDevFacts state={state} droppedBinaryFrames={droppedBinaryFrames} />
+      </View>
+    </Animated.View>
   )
 }
 
 const styles = themedStyleSheet(() => ({
+  // Grows past the card padding its parent keeps, so the page spans the window under the card.
+  shellStretch: { flex: 1 },
   shellRoot: {
     flex: 1,
     backgroundColor: colors.bgBase

@@ -30,7 +30,10 @@ import {
   getFoldingSidebarFrame
 } from '../../src/layout/host-sidebar-geometry'
 import { useHostSidebarStyle } from '../../src/storage/host-sidebar-style-preference'
-import { HostDetailInsetContext } from '../../src/layout/host-detail-inset'
+import {
+  HostDetailInsetContext,
+  HostDetailOverlapContext
+} from '../../src/layout/host-detail-inset'
 import { useDrawerReducedMotion } from '../../src/components/bottom-drawer/bottom-drawer-constants'
 import { HostAreaServingContext } from '../../src/mobile-web-shell/host-gates/host-area-serving'
 import { usePageOwnsHostArea } from '../../src/mobile-web-shell/routing/page-owns-host-area'
@@ -243,7 +246,12 @@ export default function HostGroupLayout() {
                 }
               >
                 <HostDetailInsetContext.Provider value={sidebarOverDetail ? detailInset : null}>
-                  <HostStack animation={showSidebar ? 'none' : 'default'} />
+                  {/* The web page draws its own bars and cannot see this card; tell it how far the card covers it. */}
+                  <HostDetailOverlapContext.Provider
+                    value={sidebarOverDetail && sidebarShown ? sidebarSlotWidth : 0}
+                  >
+                    <HostStack animation={showSidebar ? 'none' : 'default'} />
+                  </HostDetailOverlapContext.Provider>
                 </HostDetailInsetContext.Provider>
               </HostSidebarRevealContext.Provider>
             </HostAreaServingContext.Provider>

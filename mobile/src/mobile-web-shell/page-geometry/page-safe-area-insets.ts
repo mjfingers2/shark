@@ -64,6 +64,21 @@ export function pageSafeAreaInsets(input: {
   }
 }
 
+/**
+ * The page's insets with a floating card's cover folded into the left one. The card belongs to the
+ * app around the page, which cannot see it, so it reads as a side the page keeps its content clear
+ * of while its own bars stretch back over it.
+ */
+export function insetsUnderFloatingCard(
+  insets: BridgeSafeAreaInsets,
+  overlap: number
+): BridgeSafeAreaInsets {
+  if (!Number.isFinite(overlap) || overlap <= 0) {
+    return insets
+  }
+  return { ...insets, left: Math.max(insets.left, Math.min(overlap, BRIDGE_MAX_SAFE_AREA_INSET)) }
+}
+
 // Resend init when inset values change, not on every render, to handle rotation/banner changes.
 export function usePublishedSafeAreaInsets(
   publish: (insets: BridgeSafeAreaInsets) => void,
