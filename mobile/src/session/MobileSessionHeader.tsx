@@ -13,7 +13,7 @@ import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
 import type { SessionTitleCard } from './tabs/use-session-title-card'
 import Animated, { useAnimatedStyle } from 'react-native-reanimated'
 import { styles } from './mobile-session-styles'
-import { useHostDetailInset } from '../layout/host-detail-inset'
+import { bandBehindCardStyle, useHostDetailInset } from '../layout/host-detail-inset'
 import { spacing } from '../theme/mobile-theme'
 import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -32,11 +32,11 @@ export function MobileSessionHeader({
 }) {
   useMobileColorScheme()
   const t = useMobileTranslation()
-  // A floating sidebar card lies over this screen's left edge; the chrome's contents start clear of
-  // it while its background and the line under the tabs still run the window's full width.
+  // A floating sidebar card lies over this screen's left edge. The chrome's band runs on behind the
+  // card while its contents stay where the pane put them.
   const detailInset = useHostDetailInset()
   const sidebarInsetStyle = useAnimatedStyle(
-    () => ({ paddingLeft: detailInset ? detailInset.value : 0 }),
+    () => bandBehindCardStyle(detailInset ? detailInset.value : 0),
     [detailInset]
   )
   const {
@@ -138,7 +138,7 @@ export function MobileSessionHeader({
     </>
   )
   return (
-    <View ref={topChrome.ref} onLayout={topChrome.onLayout}>
+    <Animated.View ref={topChrome.ref} onLayout={topChrome.onLayout} style={sidebarInsetStyle}>
       <SafeAreaView
         style={[
           styles.sessionChrome,
@@ -150,36 +150,34 @@ export function MobileSessionHeader({
         ]}
         edges={topChrome.space ? [] : ['top']}
       >
-        <Animated.View style={sidebarInsetStyle}>
-          <View
-            // Sideways the row is a different bar, so rotating measures a fresh one.
-            key={tabsInTopBar ? 'tab-row' : 'nav-bar'}
-            ref={details.barRef}
-            style={tabsInTopBar ? styles.sessionTopBar : undefined}
-            onLayout={(event) => {
-              details.onAnchorLayout()
-              const width = event.nativeEvent.layout.width
-              setHeaderWidth((previous) => (previous === width ? previous : width))
-            }}
-          >
-            {tabsInTopBar ? (
-              // NavBar centres its title; sideways, the tabs take the row's spare width instead.
-              <>
-                <View style={barStyles.group}>{leading}</View>
-                {titleBlock}
-                {tabStrip}
-                <View style={barStyles.group}>{trailing}</View>
-              </>
-            ) : (
-              <NavBar
-                leading={leading}
-                center={titleBlock}
-                trailing={trailing}
-                style={barStyles.inChrome}
-              />
-            )}
-          </View>
-        </Animated.View>
+        <View
+          // Sideways the row is a different bar, so rotating measures a fresh one.
+          key={tabsInTopBar ? 'tab-row' : 'nav-bar'}
+          ref={details.barRef}
+          style={tabsInTopBar ? styles.sessionTopBar : undefined}
+          onLayout={(event) => {
+            details.onAnchorLayout()
+            const width = event.nativeEvent.layout.width
+            setHeaderWidth((previous) => (previous === width ? previous : width))
+          }}
+        >
+          {tabsInTopBar ? (
+            // NavBar centres its title; sideways, the tabs take the row's spare width instead.
+            <>
+              <View style={barStyles.group}>{leading}</View>
+              {titleBlock}
+              {tabStrip}
+              <View style={barStyles.group}>{trailing}</View>
+            </>
+          ) : (
+            <NavBar
+              leading={leading}
+              center={titleBlock}
+              trailing={trailing}
+              style={barStyles.inChrome}
+            />
+          )}
+        </View>
         {tabsInTopBar ? null : tabStrip}
         {showRefreshLine ? <NavBarRefreshLine /> : null}
       </SafeAreaView>
@@ -188,7 +186,7 @@ export function MobileSessionHeader({
         anchorRef={moreRef}
         actionsCollapsed={actionsCollapsed}
       />
-    </View>
+    </Animated.View>
   )
 }
 

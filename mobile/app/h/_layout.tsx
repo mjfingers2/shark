@@ -32,7 +32,7 @@ import {
 import { useHostSidebarStyle } from '../../src/storage/host-sidebar-style-preference'
 import {
   HostDetailInsetContext,
-  shouldScreenOwnSidebarInset
+  HostDetailOverlapContext
 } from '../../src/layout/host-detail-inset'
 import { useDrawerReducedMotion } from '../../src/components/bottom-drawer/bottom-drawer-constants'
 import { HostAreaServingContext } from '../../src/mobile-web-shell/host-gates/host-area-serving'
@@ -124,8 +124,6 @@ export default function HostGroupLayout() {
   // Floating: the card lies over the detail, which runs to the screen's left edge beneath it and only
   // pads its content past the card. Book posture keeps the split at the fold instead.
   const sidebarOverDetail = floating && showSidebar && foldSidebarWidth === null
-  // The session screen runs its own bars under the card, so it takes the inset instead of the pane.
-  const screenOwnsInset = sidebarOverDetail && shouldScreenOwnSidebarInset(pathname)
   const detailInset = useDerivedValue(
     () => getFoldingSidebarFrame(sidebarOpenness.value, sidebarSlotWidthValue.value).slotWidth,
     [sidebarOpenness, sidebarSlotWidthValue]
@@ -238,7 +236,7 @@ export default function HostGroupLayout() {
             style={[
               styles.detail,
               sidebarOverDetail && styles.detailUnderSidebar,
-              sidebarOverDetail && !screenOwnsInset && detailPadStyle
+              sidebarOverDetail && detailPadStyle
             ]}
           >
             <HostAreaServingContext.Provider value={setHostAreaServing}>
@@ -247,8 +245,13 @@ export default function HostGroupLayout() {
                   showSidebar && !sidebarOpen && foldSidebarWidth === null ? revealSidebar : null
                 }
               >
-                <HostDetailInsetContext.Provider value={screenOwnsInset ? detailInset : null}>
-                  <HostStack animation={showSidebar ? 'none' : 'default'} />
+                <HostDetailInsetContext.Provider value={sidebarOverDetail ? detailInset : null}>
+                  {/* The web page draws its own bars and cannot see this card; tell it how far the card covers it. */}
+                  <HostDetailOverlapContext.Provider
+                    value={sidebarOverDetail && sidebarShown ? sidebarSlotWidth : 0}
+                  >
+                    <HostStack animation={showSidebar ? 'none' : 'default'} />
+                  </HostDetailOverlapContext.Provider>
                 </HostDetailInsetContext.Provider>
               </HostSidebarRevealContext.Provider>
             </HostAreaServingContext.Provider>

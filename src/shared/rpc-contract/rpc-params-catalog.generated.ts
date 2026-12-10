@@ -518,6 +518,13 @@ import {
   PreflightDetectRemoteWindowsTerminalCapabilities,
   PreflightProjectAgentDetection
 } from './preflight/preflight-params'
+import { ProjectBoardStatus } from './project-board/project-board-params'
+import {
+  ProjectCheckPlan,
+  WorkspaceCommandCancel,
+  WorkspaceCommandRun,
+  WorkspaceShellCommandRun
+} from './project-checks/project-check-params'
 import {
   ProjectHostSetupClone,
   ProjectHostSetupCreate,
@@ -549,6 +556,7 @@ import {
   RepoUpdate
 } from './projects/repo-params'
 import { ReferenceFind, ReferenceList } from './references/reference-params'
+import { ResumeCardRead } from './resume-card/resume-card-params'
 import { BrowserTarget, ExpectUrlBrowserTarget } from './rpc-param-primitives'
 import { SessionTabsUnsubscribeAllParams } from './session-tabs/session-tabs-params'
 import {
@@ -1497,6 +1505,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'preflight.refreshAgents': PreflightAgentRefresh,
   'project.list': null,
   'project.update': ProjectUpdate,
+  'projectBoard.status': ProjectBoardStatus,
+  'projectChecks.plan': ProjectCheckPlan,
   'projectGroup.checkHooks': ProjectGroupHooksCheck,
   'projectGroup.create': ProjectGroupCreate,
   'projectGroup.delete': ProjectGroupSelector,
@@ -1536,6 +1546,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'repo.show': RepoShow,
   'repo.sparsePresets': RepoSelector,
   'repo.update': RepoUpdate,
+  'resumeCard.read': ResumeCardRead,
   'runtime.automaticWork.resume': null,
   'runtime.automaticWork.status': null,
   'runtime.clientCapabilities.update': ClientCapabilitiesUpdate,
@@ -1692,6 +1703,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.reportUnsavedEditors': WorkspaceCleanupReportUnsavedEditorsParams,
   'workspaceCleanup.runNow': WorkspaceCleanupRunNowParams,
   'workspaceCleanup.scan': WorkspaceCleanupScanParams,
+  'workspaceCommand.cancel': WorkspaceCommandCancel,
+  'workspaceCommand.run': WorkspaceCommandRun,
+  'workspaceCommand.runShell': WorkspaceShellCommandRun,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
   'workspacePorts.probePage': WorkspacePortProbePageParams,

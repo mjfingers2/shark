@@ -25888,6 +25888,65 @@
       "permissionScreen": "Turn on Screen Recording",
       "appGone": "This app has no open window. Start it again or pick another app.",
       "connecting": "Showing the app…"
+    },
+    "checks": {
+      "button": "Run this project’s checks",
+      "title": "Checks",
+      "run": "Run",
+      "stop": "Stop",
+      "empty": "Run them to see typecheck, lint, test and build here.",
+      "none": "This project has no typecheck, lint, test or build script.",
+      "localOnly": "Checks run for sessions on this computer only.",
+      "noOutput": "It printed nothing.",
+      "send": "Send this failure to the agent",
+      "sent": "Sent the failing check to the agent.",
+      "sendFailed": "Could not send the failure to the agent.",
+      "noAgent": "Start a chat in this session first, then send the failure.",
+      "state": {
+        "waiting": "Waiting",
+        "running": "Running…",
+        "passed": "Passed",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "canceled": "Stopped"
+      }
+    },
+    "afterPush": {
+      "title": "Run a command after commit and push",
+      "description": "Runs in the session’s folder once one-click commit and push finishes — for example a command that rebuilds the site that ships this work. Leave it empty to run nothing.",
+      "placeholder": "e.g. npm run build:site",
+      "working": "Running {{command}}…",
+      "done": "{{command}} finished.",
+      "failed": "{{command}} failed."
+    },
+    "compare": {
+      "save": "Save how the preview looks now",
+      "button": "Compare with the shot you saved",
+      "saved": "Saved how the preview looks now.",
+      "failed": "The preview could not be captured.",
+      "title": "Before and after",
+      "before": "Before",
+      "after": "After",
+      "slider": "Drag to compare"
+    },
+    "board": {
+      "button": "See every project",
+      "title": "My projects",
+      "loading": "Reading every project…",
+      "empty": "No projects on this computer yet.",
+      "noBranch": "no branch",
+      "noCommit": "no commits yet",
+      "noSession": "This project has no session yet. Open it from the sidebar."
+    },
+    "resume": {
+      "button": "Where you left off",
+      "title": "Where you left off",
+      "lastCommit": "Last done: {{subject}}",
+      "noCommit": "Nothing committed here yet.",
+      "unfinished": "{{count}} files changed and not committed.",
+      "clean": "Nothing unfinished — everything is committed.",
+      "nextTodo": "Next in TODO.md: {{item}}",
+      "noTodo": "No unticked item in TODO.md."
     }
   }
 }

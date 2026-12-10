@@ -23591,6 +23591,65 @@
       "permissionScreen": "화면 기록 켜기",
       "appGone": "이 앱에 열린 창이 없어요. 앱을 다시 켜거나 다른 앱을 고르세요.",
       "connecting": "앱 화면을 불러오는 중…"
+    },
+    "checks": {
+      "button": "이 프로젝트 검사하기",
+      "title": "검사",
+      "run": "돌리기",
+      "stop": "멈추기",
+      "empty": "돌리면 타입검사·린트·테스트·빌드 결과가 여기 나와요.",
+      "none": "이 프로젝트에는 typecheck·lint·test·build 스크립트가 없어요.",
+      "localOnly": "검사는 이 컴퓨터의 세션에서만 돌아갑니다.",
+      "noOutput": "아무것도 출력하지 않았어요.",
+      "send": "이 실패를 AI에게 보내기",
+      "sent": "실패한 검사를 AI에게 보냈습니다.",
+      "sendFailed": "실패한 검사를 AI에게 보내지 못했습니다.",
+      "noAgent": "이 세션에서 채팅을 먼저 시작한 다음 보내 주세요.",
+      "state": {
+        "waiting": "기다리는 중",
+        "running": "도는 중…",
+        "passed": "통과",
+        "failed": "실패",
+        "skipped": "건너뜀",
+        "canceled": "멈춤"
+      }
+    },
+    "afterPush": {
+      "title": "커밋·푸시 뒤에 실행할 명령",
+      "description": "한 번에 커밋·푸시가 끝나면 이 명령을 그 세션 폴더에서 실행해요. 예를 들어 이 작업이 올라가는 사이트를 다시 빌드하는 명령을 적어 두면 돼요. 비워 두면 아무것도 실행하지 않아요.",
+      "placeholder": "예: npm run build:site",
+      "working": "{{command}} 실행하는 중…",
+      "done": "{{command}} 끝났어요.",
+      "failed": "{{command}} 실패했어요."
+    },
+    "compare": {
+      "save": "지금 미리보기 모습을 찍어두기",
+      "button": "찍어둔 모습과 비교하기",
+      "saved": "지금 미리보기 모습을 저장했어요.",
+      "failed": "미리보기를 찍지 못했어요.",
+      "title": "고치기 전과 후",
+      "before": "전",
+      "after": "후",
+      "slider": "끌어서 비교하기"
+    },
+    "board": {
+      "button": "내 프로젝트 모두 보기",
+      "title": "내 프로젝트",
+      "loading": "프로젝트를 모두 읽는 중…",
+      "empty": "이 컴퓨터에 아직 프로젝트가 없어요.",
+      "noBranch": "브랜치 없음",
+      "noCommit": "아직 커밋 없음",
+      "noSession": "이 프로젝트에는 아직 세션이 없어요. 사이드바에서 열어 주세요."
+    },
+    "resume": {
+      "button": "어디까지 했지?",
+      "title": "어디까지 했지?",
+      "lastCommit": "마지막으로 한 것: {{subject}}",
+      "noCommit": "여기에 아직 커밋이 없어요.",
+      "unfinished": "안 끝난 것: 파일 {{count}}개가 커밋되지 않았어요.",
+      "clean": "안 끝난 것 없음 — 전부 커밋됐어요.",
+      "nextTodo": "TODO.md 다음 할 일: {{item}}",
+      "noTodo": "TODO.md 에 남은 항목이 없어요."
     }
   }
 }

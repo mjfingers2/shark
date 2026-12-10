@@ -4333,7 +4333,10 @@
       "notifications": "AI 작업 끝나면 알림",
       "notificationsHint": "이 폰의 알림 설정을 열어요",
       "cleanup": "하루 지난 빈 세션 자동 정리",
-      "autoPreview": "웹 서버 켜지면 미리보기 자동"
+      "autoPreview": "웹 서버 켜지면 미리보기 자동",
+      "checks": "이 프로젝트 검사하기",
+      "resume": "어디까지 했지?",
+      "board": "내 프로젝트 모두 보기"
     },
     "settings": {
       "title": "Shark",
@@ -4367,6 +4370,40 @@
       "webPreviewOutsideFailed": "페이지를 못 열었어요. 컴퓨터에서 개발 서버가 켜져 있는지 확인하세요.",
       "openOutside": "집 밖에서 열기",
       "webPreviewSiteFailed": "이 페이지를 못 열었어요."
+    },
+    "checks": {
+      "title": "검사",
+      "loading": "이 프로젝트가 뭘 검사할 수 있는지 컴퓨터에 묻는 중…",
+      "empty": "돌리면 타입검사·린트·테스트·빌드 결과가 여기 나와요.",
+      "none": "이 프로젝트에는 typecheck·lint·test·build 스크립트가 없어요.",
+      "state": {
+        "waiting": "기다리는 중",
+        "running": "도는 중…",
+        "passed": "통과",
+        "failed": "실패",
+        "skipped": "건너뜀",
+        "canceled": "멈춤"
+      }
+    },
+    "board": {
+      "title": "내 프로젝트",
+      "loading": "프로젝트를 모두 읽는 중…",
+      "empty": "이 컴퓨터에 아직 프로젝트가 없어요.",
+      "noBranch": "브랜치 없음",
+      "noCommit": "아직 커밋 없음",
+      "changed": "{{count}}개 고침",
+      "ahead": "{{count}}개 푸시 대기",
+      "updateComputer": "보드를 보려면 컴퓨터의 Shark를 업데이트하세요."
+    },
+    "resume": {
+      "title": "어디까지 했지?",
+      "lastCommit": "마지막으로 한 것: {{subject}}",
+      "noCommit": "여기에 아직 커밋이 없어요.",
+      "unfinished": "안 끝난 것: 파일 {{count}}개가 커밋되지 않았어요.",
+      "clean": "안 끝난 것 없음 — 전부 커밋됐어요.",
+      "nextTodo": "TODO.md 다음 할 일: {{item}}",
+      "noTodo": "TODO.md 에 남은 항목이 없어요.",
+      "updateComputer": "이걸 보려면 컴퓨터의 Shark를 업데이트하세요."
     }
   },
   "browserShell": {

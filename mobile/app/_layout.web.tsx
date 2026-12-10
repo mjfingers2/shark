@@ -1,10 +1,12 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useWindowDimensions, View } from 'react-native'
+import { useSharedValue } from 'react-native-reanimated'
 import { Slot, usePathname } from 'expo-router'
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-area-context'
 import { ZERO_SAFE_AREA_INSETS } from '../src/mobile-web-shell/bridge/page-geometry/bridge-safe-area-insets'
 import { DetailCardHostProvider } from '../src/components/detail-cards/detail-card-host'
 import { SideSafeArea } from '../src/layout/side-safe-area'
+import { HostDetailInsetContext } from '../src/layout/host-detail-inset'
 import { usePageBridgeClient } from '../src/transport/connection/client-context.web'
 import { colors } from '../src/theme/mobile-theme'
 import { themedStyleSheet } from '../src/theme/themed-styles'
@@ -22,16 +24,24 @@ export default function PageRootLayout() {
   const { width, height } = useWindowDimensions()
   const transparent = isOverlayPageRoute(usePathname())
   const frame = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height])
+  // The app around this page covers its left side with a floating card or a cutout; its bars stretch
+  // back over that strip so they run on behind the cover instead of stopping at its edge.
+  const leftInset = useSharedValue(insets.left)
+  useEffect(() => {
+    leftInset.value = insets.left
+  }, [insets.left, leftInset])
   return (
     <SafeAreaFrameContext.Provider value={frame}>
       <SafeAreaInsetsContext.Provider value={insets}>
-        <View style={[styles.root, transparent && styles.transparent]}>
-          <DetailCardHostProvider>
-            <SideSafeArea>
-              <Slot />
-            </SideSafeArea>
-          </DetailCardHostProvider>
-        </View>
+        <HostDetailInsetContext.Provider value={leftInset}>
+          <View style={[styles.root, transparent && styles.transparent]}>
+            <DetailCardHostProvider>
+              <SideSafeArea>
+                <Slot />
+              </SideSafeArea>
+            </DetailCardHostProvider>
+          </View>
+        </HostDetailInsetContext.Provider>
       </SafeAreaInsetsContext.Provider>
     </SafeAreaFrameContext.Provider>
   )

@@ -6,7 +6,7 @@ import type {
 import { isSetupScriptImportFieldWithinLimit } from './setup-script-import-limits'
 
 const PACKAGE_JSON_PATH = 'package.json'
-type PackageManagerName = 'pnpm' | 'bun' | 'yarn' | 'npm'
+export type PackageManagerName = 'pnpm' | 'bun' | 'yarn' | 'npm'
 
 const PACKAGE_MANAGER_LOCKFILES = [
   { path: 'pnpm-lock.yaml', manager: 'pnpm', setup: 'pnpm install' },
@@ -16,6 +16,15 @@ const PACKAGE_MANAGER_LOCKFILES = [
   { path: 'package-lock.json', manager: 'npm', setup: 'npm install' },
   { path: 'npm-shrinkwrap.json', manager: 'npm', setup: 'npm install' }
 ] as const
+
+/** The manager a repo's lockfiles name; null when none, or when two disagree. */
+export function packageManagerFromLockfiles(
+  existingFiles: readonly string[]
+): PackageManagerName | null {
+  const present = PACKAGE_MANAGER_LOCKFILES.filter((entry) => existingFiles.includes(entry.path))
+  const managers = new Set(present.map((entry) => entry.manager))
+  return managers.size === 1 ? (present[0]?.manager ?? null) : null
+}
 
 export async function inspectPackageManagerSetupCandidate(
   readFile: SetupScriptImportFileRead,
