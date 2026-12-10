@@ -91,6 +91,7 @@ export function MobileWebPreviewScreen({
             <TestScreenWebFrame
               url={preview.url}
               reloadKey={reloadKey}
+              embed={preview.local}
               onFailed={(message) => setFailed({ url: preview.url, message })}
             />
           ) : null}

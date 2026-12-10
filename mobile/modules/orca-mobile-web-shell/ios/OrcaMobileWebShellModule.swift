@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import QuickLook
+import SafariServices
 import UIKit
 
 public class OrcaMobileWebShellModule: Module {
@@ -59,6 +60,18 @@ public class OrcaMobileWebShellModule: Module {
         MobileWebShellWarmUp.start()
       }
     }
+
+    AsyncFunction("presentWebPage") { (url: URL) in
+      guard MobileWebShellWebPagePreview.canPresent(url) else {
+        throw WebPageSchemeUnsupportedException()
+      }
+      guard let presenter = self.appContext?.utilities?.currentViewController() else {
+        throw WebPagePresenterUnavailableException()
+      }
+      let controller = SFSafariViewController(url: url)
+      controller.modalPresentationStyle = .pageSheet
+      presenter.present(controller, animated: true)
+    }.runOnQueue(.main)
 
     AsyncFunction("presentPdf") { (url: URL) in
       guard let presenter = self.appContext?.utilities?.currentViewController() else {

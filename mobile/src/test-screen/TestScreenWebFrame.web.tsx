@@ -1,15 +1,31 @@
-// react-native-webview has no rendered web implementation; the web shell uses a plain iframe,
-// which runs the page in the browser the user is already looking at.
+import { useEffect, useState } from 'react'
+import { presentWebPage } from '../../modules/orca-mobile-web-shell/src/index'
+
+// react-native-webview has no rendered web implementation, so the shell shows the page in an
+// iframe. Most sites refuse framing (x-frame-options), so an ordinary address goes to Safari's
+// own view inside Shark instead; a dev server on the computer frames fine and stays embedded.
 
 export function TestScreenWebFrame({
   url,
   reloadKey,
+  embed,
   onFailed: _onFailed
 }: {
   url: string
   reloadKey: number
+  /** True for a dev server on the computer, which no site policy stops from being framed. */
+  embed: boolean
   onFailed: (message: string) => void
 }) {
+  const [presented, setPresented] = useState(false)
+
+  useEffect(() => {
+    setPresented(embed ? false : presentWebPage(url))
+  }, [embed, url, reloadKey])
+
+  if (presented) {
+    return null
+  }
   return (
     <iframe
       key={reloadKey}

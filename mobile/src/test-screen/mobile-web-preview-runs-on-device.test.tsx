@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from 'vitest'
 const webView = vi.hoisted((): { urls: string[] } => ({ urls: [] }))
 
 vi.mock('react-native-webview', () => ({
-  WebView: function MockWebView(props: { source: { uri: string } }) {
+  WebView: function MockWebView(props: { source: { uri: string }; embed?: boolean }) {
     webView.urls.push(props.source.uri)
     return null
   }

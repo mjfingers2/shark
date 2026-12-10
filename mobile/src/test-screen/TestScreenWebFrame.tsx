@@ -6,10 +6,13 @@ import { StyleSheet } from 'react-native'
 export function TestScreenWebFrame({
   url,
   reloadKey,
+  embed: _embed,
   onFailed
 }: {
   url: string
   reloadKey: number
+  /** Only the web shell needs this; a real WebView is stopped by no framing policy. */
+  embed: boolean
   onFailed: (message: string) => void
 }) {
   return (
