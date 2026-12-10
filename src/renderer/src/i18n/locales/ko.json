@@ -19992,7 +19992,12 @@
         "turnDiffsTitle": "턴 변경 사항",
         "turnDiffsCopy": "각 턴에서 변경한 파일을 줄 수와 함께 응답 아래에 표시합니다.",
         "turnDiffsSearchChangedFiles": "변경된 파일",
-        "turnDiffsSearchEdits": "편집"
+        "turnDiffsSearchEdits": "편집",
+        "autoContinueContextTitle": "컨텍스트가 차면 새 세션으로 이어서 하기",
+        "autoContinueContextCopy": "대화가 길어지면 같은 탭 묶음에 새 세션을 열어 하던 일을 요약해 넘기고 알아서 이어서 해요. 끄면 예전처럼 직접 눌러서 넘겨요.",
+        "autoContinueContextToggleLabel": "컨텍스트가 차면 새 세션으로 이어서 하기 켜고 끄기",
+        "autoContinueContextSearchContext": "컨텍스트",
+        "autoContinueContextSearchHandOff": "이어서 하기"
       },
       "voice": {
         "dictationLanguage": {

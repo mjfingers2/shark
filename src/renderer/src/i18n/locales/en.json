@@ -22123,7 +22123,12 @@
         "turnDiffsTitle": "Turn diffs",
         "turnDiffsCopy": "Shows the files each turn changed, with line counts, below the reply.",
         "turnDiffsSearchChangedFiles": "changed files",
-        "turnDiffsSearchEdits": "edits"
+        "turnDiffsSearchEdits": "edits",
+        "autoContinueContextTitle": "Continue in a new session when the context fills",
+        "autoContinueContextCopy": "A long chat carries on by itself in a fresh session in the same tab group, with a summary of where it was. Turn this off to continue it by hand instead.",
+        "autoContinueContextToggleLabel": "Toggle continuing in a new session when the context fills",
+        "autoContinueContextSearchContext": "context",
+        "autoContinueContextSearchHandOff": "hand off"
       },
       "voice": {
         "dictationLanguage": {

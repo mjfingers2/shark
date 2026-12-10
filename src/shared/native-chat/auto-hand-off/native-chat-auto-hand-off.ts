@@ -11,8 +11,13 @@ export function shouldAutoHandOffAfterTurn(args: {
   isWorking: boolean
   hasPendingPrompt: boolean
   percentage: number | null | undefined
+  /** The setting; off puts the hand-off back on a button the user presses. */
+  enabled?: boolean
 }): boolean {
   const { percentage } = args
+  if (args.enabled === false) {
+    return false
+  }
   if (!args.wasWorking || args.isWorking || args.hasPendingPrompt) {
     return false
   }

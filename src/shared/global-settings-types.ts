@@ -152,8 +152,7 @@ export type GlobalSettings = GlobalSettingsBase & {
   minimizeToTrayOnClose?: boolean
   /** macOS: toggles the additive menu-bar entry (Orca survives last-window close); doesn't change Dock behavior. */
   showMenuBarIcon?: boolean
-  /** Windows convention: right-click pastes; macOS/Linux keep the context menu. */
-  terminalRightClickToPaste: boolean
+  /** Windows convention: right-click pastes; macOS/Linux keep the context menu. */ terminalRightClickToPaste: boolean
   /** One-shot guard distinguishing the old global true default from a per-platform choice. */
   terminalRightClickToPasteDefaultedForPlatform?: boolean
   /** Windows-only: COMSPEC always points to cmd.exe, so this explicit shell (default 'powershell.exe') overrides it. */

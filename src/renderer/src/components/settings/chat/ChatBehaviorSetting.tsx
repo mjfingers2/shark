@@ -17,6 +17,7 @@ import {
   nativeChatMarksNewMessages,
   nativeChatScrollsToLatestOnSend
 } from '../../../../../shared/native-chat/native-chat-appearance-settings'
+import { autoContinuesWhenContextFills } from '../../../../../shared/native-chat/auto-hand-off/auto-continue-settings'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { getChatBehaviorEntriesByKey, getChatBehaviorTitle } from './chat-behavior-search'
@@ -107,6 +108,27 @@ export function ChatBehaviorSetting({
           updateSettings={updateSettings}
           title={entries.idleStop.title}
           description={entries.idleStop.description}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        {...entries.autoContinueWhenContextFills}
+        id={entries.autoContinueWhenContextFills.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <SettingsSwitchRow
+          label={entries.autoContinueWhenContextFills.title}
+          description={entries.autoContinueWhenContextFills.description}
+          checked={autoContinuesWhenContextFills(settings)}
+          ariaLabel={t(
+            'components.settings.nativeChat.autoContinueContextToggleLabel',
+            'Toggle continuing in a new session when the context fills'
+          )}
+          onChange={() =>
+            updateSettings({
+              autoContinueWhenContextFills: !autoContinuesWhenContextFills(settings)
+            })
+          }
         />
       </SearchableSetting>
       {hostContinuesUsageLimits ? (

@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { useAppStore } from '@/store/index'
+import { autoContinuesWhenContextFills } from '../../../../../../shared/native-chat/auto-hand-off/auto-continue-settings'
 import { shouldAutoHandOffAfterTurn } from '../../../../../../shared/native-chat/auto-hand-off/native-chat-auto-hand-off'
 import type { NativeChatHandOff } from './use-native-chat-hand-off'
 
@@ -23,6 +25,10 @@ export function useNativeChatAutoHandOff({
   hasPendingPrompt: boolean
   handOff: Pick<NativeChatHandOff, 'available' | 'preparing' | 'startAutomatically'>
 }): void {
+  // Why: the setting lets the user put the hand-off back on a button they press.
+  const enabled = useAppStore((state) =>
+    state.settings ? autoContinuesWhenContextFills(state.settings) : true
+  )
   const previousWorking = useRef(isWorking)
   // A turn's usage can land just after the turn ends, so the end stays open until the next turn.
   const turnEnded = useRef(false)
@@ -40,7 +46,8 @@ export function useNativeChatAutoHandOff({
       wasWorking: turnEnded.current,
       isWorking,
       hasPendingPrompt,
-      percentage
+      percentage,
+      enabled
     })
     if (split) {
       turnEnded.current = false
@@ -48,7 +55,7 @@ export function useNativeChatAutoHandOff({
         pending.current = true
       }
     }
-  }, [isWorking, hasPendingPrompt, percentage, sessionId])
+  }, [enabled, isWorking, hasPendingPrompt, percentage, sessionId])
 
   useEffect(() => {
     if (!pending.current || !handOff.available || handOff.preparing) {

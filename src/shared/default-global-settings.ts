@@ -108,6 +108,8 @@ export function buildDefaultSettings(args: {
     terminalPaneOpacityTransitionMs: 140,
     terminalDividerThicknessPx: 3,
     // Why: Windows paste-on-right-click matches native convention; macOS/Linux keep right-click for the context menu.
+    // Why: carrying on by itself is what a long session needs; the setting puts the button back.
+    autoContinueWhenContextFills: true,
     terminalRightClickToPaste: args.terminalRightClickToPaste,
     terminalRightClickToPasteDefaultedForPlatform: true,
     terminalWindowsShell: 'powershell.exe',

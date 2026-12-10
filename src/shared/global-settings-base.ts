@@ -29,6 +29,7 @@ import type { PRAutoRefreshSettings } from './review-refresh-policy'
 import type { BrowserAutoPreviewSettings } from './browser/preview/browser-auto-preview-settings'
 import type { AfterPushCommandSettings } from './source-control/one-click/after-push-command'
 import type { SharkSidebarSettings } from './ui-chrome-types'
+import type { AutoContinueSettings } from './native-chat/auto-hand-off/auto-continue-settings'
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */
 export type GlobalSettingsBase = AntigravityChatAuthSettings &
@@ -61,4 +62,5 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   PRAutoRefreshSettings &
   BrowserAutoPreviewSettings &
   AfterPushCommandSettings &
-  SharkSidebarSettings
+  SharkSidebarSettings &
+  AutoContinueSettings

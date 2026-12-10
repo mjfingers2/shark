@@ -4,6 +4,7 @@ import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { NATIVE_CHAT_RESUME_SETTING_SECTION_ID } from './native-chat-resume-setting-target'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_SETTING_SECTION_ID } from './native-chat-usage-limit-continue-setting-target'
+import { AUTO_CONTINUE_CONTEXT_SETTING_SECTION_ID } from './auto-continue-context-setting-target'
 
 export const getChatBehaviorTitle = (t: Translate = translate): string =>
   t('components.settings.nativeChat.behaviorTitle', 'Behavior')
@@ -22,6 +23,21 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     keywords: [
       translate('components.settings.nativeChat.resumeSearchUpdate', 'update'),
       translate('components.settings.nativeChat.resumeSearchRelaunch', 'relaunch')
+    ]
+  },
+  autoContinueWhenContextFills: {
+    targetSectionId: AUTO_CONTINUE_CONTEXT_SETTING_SECTION_ID,
+    title: translate(
+      'components.settings.nativeChat.autoContinueContextTitle',
+      'Continue in a new session when the context fills'
+    ),
+    description: translate(
+      'components.settings.nativeChat.autoContinueContextCopy',
+      'A long chat carries on by itself in a fresh session in the same tab group, with a summary of where it was. Turn this off to continue it by hand instead.'
+    ),
+    keywords: [
+      translate('components.settings.nativeChat.autoContinueContextSearchContext', 'context'),
+      translate('components.settings.nativeChat.autoContinueContextSearchHandOff', 'hand off')
     ]
   },
   autoContinueAfterUsageLimit: {

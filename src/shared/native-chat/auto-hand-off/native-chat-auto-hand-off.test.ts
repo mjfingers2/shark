@@ -35,4 +35,17 @@ describe('shouldAutoHandOffAfterTurn', () => {
     expect(shouldAutoHandOffAfterTurn({ ...turnJustEnded, percentage: undefined })).toBe(false)
     expect(shouldAutoHandOffAfterTurn({ ...turnJustEnded, percentage: Number.NaN })).toBe(false)
   })
+
+  it('stays on the button when the setting is off', () => {
+    expect(shouldAutoHandOffAfterTurn({ ...turnJustEnded, percentage: 70, enabled: false })).toBe(
+      false
+    )
+  })
+
+  it('still splits when the setting is on or was never chosen', () => {
+    expect(shouldAutoHandOffAfterTurn({ ...turnJustEnded, percentage: 70, enabled: true })).toBe(
+      true
+    )
+    expect(shouldAutoHandOffAfterTurn({ ...turnJustEnded, percentage: 70 })).toBe(true)
+  })
 })
