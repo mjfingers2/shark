@@ -55,24 +55,6 @@ export function presentPdf(uri: string): Promise<void> {
   ).presentPdf(uri)
 }
 
-/**
- * iOS only: shows a page in Safari's own view inside Shark. Answers false when the binary has no
- * such function yet, so the caller can fall back to an iframe.
- */
-export function presentWebPage(url: string): boolean {
-  if (Platform.OS !== 'ios') {
-    return false
-  }
-  const shell = requireOptionalNativeModule<{ presentWebPage?: (url: string) => Promise<void> }>(
-    'OrcaMobileWebShell'
-  )
-  if (typeof shell?.presentWebPage !== 'function') {
-    return false
-  }
-  void shell.presentWebPage(url).catch(() => undefined)
-  return true
-}
-
 type ImageModule = {
   shareImage: (uri: string, mime: string) => Promise<void>
   saveImageToPhotos: (uri: string, mime: string) => Promise<void>
@@ -124,3 +106,5 @@ export {
   type MobileWebShellLoadState,
   type MobileWebShellLoadStatePayload
 } from './load-state'
+
+export { presentWebPage } from './present-web-page'

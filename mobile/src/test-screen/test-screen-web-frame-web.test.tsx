@@ -10,7 +10,7 @@ const shell = vi.hoisted((): { urls: string[]; available: boolean } => ({
   available: true
 }))
 
-vi.mock('../../modules/orca-mobile-web-shell/src/index', () => ({
+vi.mock('../../modules/orca-mobile-web-shell/src/present-web-page', () => ({
   presentWebPage: (url: string) => {
     if (!shell.available) {
       return false

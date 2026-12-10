@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { presentWebPage } from '../../modules/orca-mobile-web-shell/src/index'
+import { presentWebPage } from '../../modules/orca-mobile-web-shell/src/present-web-page'
 
 // react-native-webview has no rendered web implementation, so the shell shows the page in an
 // iframe. Most sites refuse framing (x-frame-options), so an ordinary address goes to Safari's
