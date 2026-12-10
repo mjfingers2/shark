@@ -8,8 +8,7 @@ import { closePublicPreview, openPublicPreview } from './public-preview-tunnel'
 
 export type WebPreview = { id: string; url: string; local: boolean }
 
-const TYPE_HINT =
-  'Type a web address, or the dev server port on this computer, for example 5173.'
+const TYPE_HINT = 'Type something to open or search for.'
 
 export async function openWebPreview(input: string, outside: boolean): Promise<WebPreview> {
   const target = parseWebTestTarget(input)

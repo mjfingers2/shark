@@ -5130,7 +5130,7 @@
       "reload": "Reload",
       "webPreviewFailed": "The page did not load. Check that the dev server is running, or open it from outside the house if this device is on another network.",
       "webPrompt": "Open on this device",
-      "webPromptHint": "Type any web address, or the dev server port on the computer, for example 5173.",
+      "webPromptHint": "Type a web address, something to search for, or the dev server port on the computer.",
       "webPreviewOutsideFailed": "The page did not load. Check that the dev server is running on the computer.",
       "openOutside": "Open from outside the house",
       "webPreviewSiteFailed": "This page did not load."

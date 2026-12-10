@@ -91,7 +91,7 @@ export function MobileTestScreenSheets({
         title={t('shark.testScreen.webPrompt', 'Open on this device')}
         message={t(
           'shark.testScreen.webPromptHint',
-          'Type any web address, or the dev server port on the computer, for example 5173.'
+          'Type a web address, something to search for, or the dev server port on the computer.'
         )}
         defaultValue=""
         placeholder="5173"

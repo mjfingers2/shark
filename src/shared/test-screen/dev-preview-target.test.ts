@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildDevPreviewUrl,
+  buildSearchUrl,
   parseDevPreviewTarget,
   parseWebTestTarget,
   pickLanAddress
@@ -103,11 +104,46 @@ describe('parseWebTestTarget', () => {
     })
   })
 
-  it('refuses a typo that is neither a port nor a site', () => {
-    expect(parseWebTestTarget('5173x')).toBeNull()
+  it('opens a site typed without www', () => {
+    expect(parseWebTestTarget('naver.com')).toEqual({
+      kind: 'remote',
+      url: 'https://naver.com/'
+    })
   })
 
-  it('refuses a scheme that is not the web', () => {
-    expect(parseWebTestTarget('file:///etc/passwd')).toBeNull()
+  it('searches a typo instead of giving up, the way a browser bar does', () => {
+    expect(parseWebTestTarget('5173x')).toEqual({
+      kind: 'remote',
+      url: buildSearchUrl('5173x')
+    })
+  })
+
+  it('searches plain words, spaces and all', () => {
+    expect(parseWebTestTarget('마인크래프트 집 짓기')).toEqual({
+      kind: 'remote',
+      url: buildSearchUrl('마인크래프트 집 짓기')
+    })
+  })
+
+  it('searches a scheme that is not the web rather than opening it', () => {
+    expect(parseWebTestTarget('file:///etc/passwd')).toEqual({
+      kind: 'remote',
+      url: buildSearchUrl('file:///etc/passwd')
+    })
+  })
+
+  it('opens a bare IP address', () => {
+    expect(parseWebTestTarget('192.168.0.9:8080')).toEqual({
+      kind: 'remote',
+      url: 'http://192.168.0.9:8080/'
+    })
+  })
+
+  it('reads bare localhost as the plain web port on this computer', () => {
+    expect(parseWebTestTarget('localhost')).toEqual({ kind: 'local', port: 80, path: '/' })
+  })
+
+  it('still answers null for empty input', () => {
+    expect(parseWebTestTarget('   ')).toBeNull()
   })
 })

@@ -33,6 +33,9 @@ function normalizePath(pathname: string, search: string): string {
   return path.startsWith('/') ? path : `/${path}`
 }
 
+const IPV4 = /^\d{1,3}(\.\d{1,3}){3}$/
+const ENDS_IN_A_TLD = /\.[a-z]{2,}$/i
+
 function readUrl(trimmed: string): URL | null {
   // Why: people type "example.com" far more often than they type the scheme.
   const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
@@ -46,21 +49,32 @@ function readUrl(trimmed: string): URL | null {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') {
     return null
   }
-  // Why: a bare "localhost:5173" parses as the "localhost:" scheme, so it needs http, not https.
-  if (!hasScheme && LOCAL_HOSTS.has(url.hostname.toLowerCase())) {
-    return readUrl(`http://${trimmed}`)
+  // Why: a bare "localhost:5173" parses as the "localhost:" scheme, and a machine on the Wi-Fi
+  // typed as a plain number has no certificate, so both go to http rather than https.
+  const host = url.hostname.toLowerCase()
+  if (!hasScheme && (LOCAL_HOSTS.has(host) || IPV4.test(host) || host.startsWith('['))) {
+    return new URL(`http://${trimmed}`)
   }
   return url
 }
 
 function looksLikeASite(hostname: string): boolean {
-  // Why: without this a typo such as "5173x" would be opened as a web address.
-  return hostname.includes('.') || hostname.startsWith('[')
+  // Why: "5173x" or "강아지" is something to search for, not a place to go — as in Chrome.
+  const host = hostname.toLowerCase()
+  return (
+    LOCAL_HOSTS.has(host) || host.startsWith('[') || IPV4.test(host) || ENDS_IN_A_TLD.test(host)
+  )
+}
+
+/** Where a typed word that is not an address goes, the same place a browser bar sends it. */
+export function buildSearchUrl(words: string): string {
+  return `https://www.google.com/search?q=${encodeURIComponent(words)}`
 }
 
 /**
  * Reads "5173", "localhost:5173", "example.com", "https://my-game.vercel.app/play" and the like.
- * Returns null when it is neither a dev server on this computer nor a usable web address.
+ * Anything that is not an address becomes a web search, so nothing the user types is a dead end.
+ * Returns null only for empty input.
  */
 export function parseWebTestTarget(input: string): WebTestTarget | null {
   const trimmed = input.trim()
@@ -71,17 +85,18 @@ export function parseWebTestTarget(input: string): WebTestTarget | null {
   if (bare !== null) {
     return { kind: 'local', port: bare, path: '/' }
   }
-  const url = readUrl(trimmed)
-  if (!url) {
-    return null
+  const url = /\s/.test(trimmed) ? null : readUrl(trimmed)
+  if (!url || !looksLikeASite(url.hostname)) {
+    return { kind: 'remote', url: buildSearchUrl(trimmed) }
   }
   if (LOCAL_HOSTS.has(url.hostname.toLowerCase())) {
-    const port = readPort(url.port)
+    // Why: "localhost" with no port is the plain web port, as a browser bar would read it.
+    const port = url.port === '' ? 80 : readPort(url.port)
     return port === null
-      ? null
+      ? { kind: 'remote', url: buildSearchUrl(trimmed) }
       : { kind: 'local', port, path: normalizePath(url.pathname, url.search) }
   }
-  return looksLikeASite(url.hostname) ? { kind: 'remote', url: url.toString() } : null
+  return { kind: 'remote', url: url.toString() }
 }
 
 /** The dev-server-only reading, for the relay and the tunnel. */

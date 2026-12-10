@@ -60,9 +60,13 @@ describe('openWebPreview', () => {
     expect(calls.tunnel).toEqual([5173])
   })
 
-  it('refuses a typo that is neither a port nor an address', async () => {
+  it('searches a typo instead of refusing, and still asks the computer for nothing', async () => {
     reset()
-    await expect(openWebPreview('5173x', false)).rejects.toThrow(/web address/)
+    const preview = await openWebPreview('5173x', false)
+    expect(preview.local).toBe(false)
+    expect(preview.url).toContain('google.com/search')
+    expect(calls.relay).toEqual([])
+    expect(calls.tunnel).toEqual([])
   })
 })
 
