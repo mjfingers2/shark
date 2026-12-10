@@ -2,8 +2,11 @@ import {
   Bell,
   BellOff,
   Brush,
+  Camera,
   CircleAlert,
   CloudUpload,
+  Columns2,
+  LayoutGrid,
   MonitorPlay,
   MousePointerClick,
   Smartphone
@@ -19,6 +22,14 @@ import { useBrowserPageErrors } from '@/lib/browser/page-errors/browser-page-err
 import { sendBrowserPageErrorsToAgent } from '@/lib/browser/page-errors/send-browser-page-errors'
 import { requestBrowserPageAnnotate } from '@/lib/browser/shark-grab-request'
 import { commitAndPushSession } from '@/lib/source-control/one-click/commit-and-push-session'
+import { SharkChecksAction } from '@/components/shark-checks/SharkChecksAction'
+import { openProjectBoard } from '@/lib/project-board/project-board'
+import { SharkResumeAction } from '@/components/shark-resume/SharkResumeAction'
+import {
+  openPreviewComparison,
+  takePreviewBefore,
+  usePreviewComparison
+} from '@/lib/browser/compare/preview-comparison'
 import { resolveSharkBrowserTarget } from './shark-titlebar-target'
 
 function TitlebarAction({
@@ -64,6 +75,9 @@ export function SharkTitlebarActions(): React.JSX.Element | null {
   const updateSettings = useAppStore((s) => s.updateSettings)
   const errorCount = useBrowserPageErrors((s) =>
     target ? (s.errorsByPageId[target.browserPageId]?.length ?? 0) : 0
+  )
+  const hasBeforeShot = usePreviewComparison((s) =>
+    target ? s.beforeByPageId[target.browserPageId] !== undefined : false
   )
   if (!worktreeId || !settings) {
     return null
@@ -135,6 +149,30 @@ export function SharkTitlebarActions(): React.JSX.Element | null {
       >
         {notificationsOn ? <Bell size={15} /> : <BellOff size={15} />}
       </TitlebarAction>
+      <SharkResumeAction />
+      <TitlebarAction
+        label={t('shark.board.button', 'See every project')}
+        onClick={() => void openProjectBoard()}
+      >
+        <LayoutGrid size={15} />
+      </TitlebarAction>
+      <TitlebarAction
+        label={
+          !target
+            ? noPreview
+            : hasBeforeShot
+              ? t('shark.compare.button', 'Compare with the shot you saved')
+              : t('shark.compare.save', 'Save how the preview looks now')
+        }
+        active={hasBeforeShot}
+        disabled={!target}
+        onClick={() =>
+          target && void (hasBeforeShot ? openPreviewComparison(target) : takePreviewBefore(target))
+        }
+      >
+        {hasBeforeShot ? <Columns2 size={15} /> : <Camera size={15} />}
+      </TitlebarAction>
+      <SharkChecksAction />
       <TitlebarAction
         label={t('shark.commitPush.button', 'Commit and push everything')}
         onClick={() => void commitAndPushSession(worktreeId)}

@@ -22,6 +22,7 @@ import {
   decideCommitAndPush,
   fallbackCommitMessage
 } from '../../../../../shared/source-control/one-click/commit-and-push-plan'
+import { runAfterPushCommand } from './after-push-command-run'
 
 const running = new Set<string>()
 
@@ -109,6 +110,7 @@ export async function commitAndPushSession(worktreeId: string): Promise<void> {
       id: toastId,
       description: message?.split('\n')[0]
     })
+    await runAfterPushCommand(worktree.path)
   } catch (error) {
     toast.error(translate('shark.commitPush.failed', 'Commit and push failed.'), {
       id: toastId,

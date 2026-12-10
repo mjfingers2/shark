@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { HostInstance } from 'react-native'
-import { Bell, Brush, CloudUpload, MonitorPlay, Zap } from 'lucide-react-native'
+import {
+  Bell,
+  Brush,
+  ClipboardCheck,
+  CloudUpload,
+  History,
+  LayoutGrid,
+  MonitorPlay,
+  Zap
+} from 'lucide-react-native'
 import type { ActionSheetAction } from '../components/sheets/ActionSheetModal'
 import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { PullDownMenu } from '../components/nav-bar/PullDownMenu'
@@ -9,6 +18,10 @@ import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import type { MobileSessionController } from '../session/use-mobile-session-controller'
 import { useMobileCommitAndPush } from './commit-and-push/use-mobile-commit-and-push'
 import { useSharkHostSettings } from './host-settings/use-shark-host-settings'
+import { MobileProjectChecksSheet } from './project-checks/MobileProjectChecksSheet'
+import { useMobileProjectChecks } from './project-checks/use-mobile-project-checks'
+import { MobileProjectBoardSheet } from './project-board/MobileProjectBoardSheet'
+import { MobileResumeCardSheet } from './resume/MobileResumeCardSheet'
 
 /** Shark's session tools from the header, the phone's take on the desktop's title-bar buttons. */
 export function MobileSharkActionsButton({ controller }: { controller: MobileSessionController }) {
@@ -16,6 +29,7 @@ export function MobileSharkActionsButton({ controller }: { controller: MobileSes
   const t = useMobileTranslation()
   const anchorRef = useRef<HostInstance>(null)
   const [open, setOpen] = useState(false)
+  const [sheet, setSheet] = useState<'checks' | 'board' | 'resume' | null>(null)
   const {
     client,
     pairedHostClient,
@@ -33,6 +47,8 @@ export function MobileSharkActionsButton({ controller }: { controller: MobileSes
     displayName: worktreeName || undefined,
     showToast
   })
+  const connectedClient = connState === 'connected' ? client : null
+  const checks = useMobileProjectChecks({ client: connectedClient, worktreeId })
   // Read only while the menu is open, so opening a session sends no extra request.
   const host = useSharkHostSettings(pairedHostClient, open)
   useEffect(() => {
@@ -47,22 +63,52 @@ export function MobileSharkActionsButton({ controller }: { controller: MobileSes
   const previewOn = host.settings?.autoPreview
   const canCommit = !isFolderWorkspaceRoute && !isFloatingWorkspaceRoute
 
-  const sessionActions: ActionSheetAction[] = canCommit
-    ? [
-        {
-          id: 'commitPush',
-          label: t('shark.actions.commitPush', 'Commit + push'),
-          hint: commitPush.running
-            ? t('shark.actions.commitPushRunning', 'Already committing and pushing')
-            : undefined,
-          icon: CloudUpload,
-          loading: commitPush.running,
-          disabled: connState !== 'connected' || commitPush.running,
-          closeBeforePress: true,
-          onPress: commitPush.run
-        }
-      ]
-    : []
+  const sessionActions: ActionSheetAction[] = [
+    {
+      id: 'checks',
+      label: t('shark.actions.checks', 'Run this project’s checks'),
+      icon: ClipboardCheck,
+      loading: checks.running,
+      disabled: connState !== 'connected',
+      closeBeforePress: true,
+      onPress: () => {
+        setSheet('checks')
+        checks.run()
+      }
+    },
+    {
+      id: 'resume',
+      label: t('shark.actions.resume', 'Where you left off'),
+      icon: History,
+      disabled: connState !== 'connected',
+      closeBeforePress: true,
+      onPress: () => setSheet('resume')
+    },
+    {
+      id: 'board',
+      label: t('shark.actions.board', 'See every project'),
+      icon: LayoutGrid,
+      disabled: connState !== 'connected',
+      closeBeforePress: true,
+      onPress: () => setSheet('board')
+    },
+    ...(canCommit
+      ? [
+          {
+            id: 'commitPush',
+            label: t('shark.actions.commitPush', 'Commit + push'),
+            hint: commitPush.running
+              ? t('shark.actions.commitPushRunning', 'Already committing and pushing')
+              : undefined,
+            icon: CloudUpload,
+            loading: commitPush.running,
+            disabled: connState !== 'connected' || commitPush.running,
+            closeBeforePress: true,
+            onPress: commitPush.run
+          } satisfies ActionSheetAction
+        ]
+      : [])
+  ]
   const hostToggle = (
     id: string,
     label: string,
@@ -119,6 +165,22 @@ export function MobileSharkActionsButton({ controller }: { controller: MobileSes
         anchorRef={anchorRef}
         groups={[sessionActions, toggles]}
         onClose={() => setOpen(false)}
+      />
+      <MobileProjectChecksSheet
+        visible={sheet === 'checks'}
+        checks={checks}
+        onClose={() => setSheet(null)}
+      />
+      <MobileResumeCardSheet
+        visible={sheet === 'resume'}
+        client={connectedClient}
+        worktreeId={worktreeId}
+        onClose={() => setSheet(null)}
+      />
+      <MobileProjectBoardSheet
+        visible={sheet === 'board'}
+        client={connectedClient}
+        onClose={() => setSheet(null)}
       />
     </>
   )

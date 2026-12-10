@@ -5100,7 +5100,10 @@
       "notifications": "Notify when AI finishes",
       "notificationsHint": "Opens this phone’s notification settings",
       "cleanup": "Clear empty sessions after a day",
-      "autoPreview": "Auto-preview when a web server starts"
+      "autoPreview": "Auto-preview when a web server starts",
+      "checks": "Run this project’s checks",
+      "resume": "Where you left off",
+      "board": "See every project"
     },
     "settings": {
       "title": "Shark",
@@ -5134,6 +5137,40 @@
       "webPreviewOutsideFailed": "The page did not load. Check that the dev server is running on the computer.",
       "openOutside": "Open from outside the house",
       "webPreviewSiteFailed": "This page did not load."
+    },
+    "checks": {
+      "title": "Checks",
+      "loading": "Asking the computer what this project can check…",
+      "empty": "Run them to see typecheck, lint, test and build here.",
+      "none": "This project has no typecheck, lint, test or build script.",
+      "state": {
+        "waiting": "Waiting",
+        "running": "Running…",
+        "passed": "Passed",
+        "failed": "Failed",
+        "skipped": "Skipped",
+        "canceled": "Stopped"
+      }
+    },
+    "board": {
+      "title": "My projects",
+      "loading": "Reading every project…",
+      "empty": "No projects on this computer yet.",
+      "noBranch": "no branch",
+      "noCommit": "no commits yet",
+      "changed": "{{count}} changed",
+      "ahead": "{{count}} to push",
+      "updateComputer": "Update Shark on the computer to see the board here."
+    },
+    "resume": {
+      "title": "Where you left off",
+      "lastCommit": "Last done: {{subject}}",
+      "noCommit": "Nothing committed here yet.",
+      "unfinished": "{{count}} files changed and not committed.",
+      "clean": "Nothing unfinished — everything is committed.",
+      "nextTodo": "Next in TODO.md: {{item}}",
+      "noTodo": "No unticked item in TODO.md.",
+      "updateComputer": "Update Shark on the computer to see this here."
     }
   },
   "browserShell": {

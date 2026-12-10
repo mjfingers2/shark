@@ -13,6 +13,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { BranchPrefixFeedback } from './BranchPrefixFeedback'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { AutoRenameBranchFromWorkSetting } from './AutoRenameBranchFromWorkSetting'
+import { AfterPushCommandSetting } from './AfterPushCommandSetting'
 import {
   JIRA_ISSUE_KEY_CASING_KEYWORDS,
   JiraIssueKeyCasingSetting,
@@ -302,6 +303,11 @@ export function GitPane({
         updateSettings={updateSettings}
       />
     ) : null,
+    <AfterPushCommandSetting
+      key="shark-after-push-command"
+      settings={settings}
+      updateSettings={updateSettings}
+    />,
     compareAgainstUpstreamMatchesSearch(searchQuery, t) ? (
       <CompareAgainstUpstreamSetting
         key="compare-against-upstream"

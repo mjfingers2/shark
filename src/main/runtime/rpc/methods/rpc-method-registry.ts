@@ -64,6 +64,9 @@ import { MOBILE_WEB_BUNDLE_METHODS } from './mobile-delivery/mobile-web-bundle'
 import { RUNTIME_CLIENT_CAPABILITY_METHODS } from './client-events/runtime-client-capabilities'
 import { EMULATOR_METHODS } from './emulator/emulator'
 import { TEST_SCREEN_METHODS } from './test-screen/test-screen'
+import { PROJECT_CHECK_METHODS } from './project-checks/project-checks'
+import { PROJECT_BOARD_METHODS } from './project-board/project-board'
+import { RESUME_CARD_METHODS } from './resume-card/resume-card'
 import { PAIRING_METHODS } from './pairing/pairing'
 import { MOBILE_RELAY_HOSTS_METHODS } from './pairing/mobile-relay-hosts'
 import { MOBILE_PROJECT_SECTIONS_METHODS } from './mobile-delivery/mobile-project-sections'
@@ -167,6 +170,9 @@ export const ALL_RPC_METHODS = [
   ...CLIENT_UI_METHODS,
   ...EMULATOR_METHODS,
   ...TEST_SCREEN_METHODS,
+  ...PROJECT_CHECK_METHODS,
+  ...PROJECT_BOARD_METHODS,
+  ...RESUME_CARD_METHODS,
   ...PAIRING_METHODS,
   ...MOBILE_RELAY_HOSTS_METHODS,
   ...MOBILE_PROJECT_SECTIONS_METHODS,

@@ -136,6 +136,7 @@ export const SettingsUpdate = z
     nativeChatPermissionMode: z.enum(AGENT_CHAT_PERMISSION_MODES).optional(),
     workspaceCleanupPolicy: WorkspaceCleanupRulesParam.optional(),
     browserAutoPreviewEnabled: z.boolean().optional(),
+    sharkAfterPushCommand: z.string().max(2000).optional(),
     prAutoRefresh: z.enum(PR_AUTO_REFRESH_CADENCES).optional()
   })
   .strict()
