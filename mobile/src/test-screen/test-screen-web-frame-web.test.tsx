@@ -3,7 +3,7 @@ import { act, create } from 'react-test-renderer'
 import { describe, expect, it, vi } from 'vitest'
 
 // Shark: this is the frame the iPad really uses, inside the page the Mac serves. Most sites refuse
-// to be framed, so these check an ordinary address goes to Safari's view instead of an iframe.
+// to be framed, so these check an ordinary address goes to Shark's own web view, not an iframe.
 
 const shell = vi.hoisted((): { urls: string[]; available: boolean } => ({
   urls: [],
@@ -45,7 +45,7 @@ function iframeSources(tree: ReturnType<typeof create>): string[] {
 }
 
 describe('the web frame inside the page the Mac serves', () => {
-  it("sends an ordinary site to Safari's view, since an iframe would be refused", () => {
+  it("sends an ordinary site to Shark's own web view, since an iframe would be refused", () => {
     shell.urls.length = 0
     shell.available = true
     const tree = renderFrame({ url: 'https://www.naver.com/', embed: false })
@@ -61,7 +61,7 @@ describe('the web frame inside the page the Mac serves', () => {
     expect(iframeSources(tree)).toEqual(['http://192.168.0.42:51733/'])
   })
 
-  it('falls back to the iframe where there is no Safari view, such as a desktop browser', () => {
+  it('falls back to the iframe where there is no native web view, such as a desktop browser', () => {
     shell.urls.length = 0
     shell.available = false
     const tree = renderFrame({ url: 'https://example.com/', embed: false })

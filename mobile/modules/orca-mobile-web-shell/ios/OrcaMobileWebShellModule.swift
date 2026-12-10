@@ -1,6 +1,5 @@
 import ExpoModulesCore
 import QuickLook
-import SafariServices
 import UIKit
 
 public class OrcaMobileWebShellModule: Module {
@@ -68,8 +67,8 @@ public class OrcaMobileWebShellModule: Module {
       guard let presenter = self.appContext?.utilities?.currentViewController() else {
         throw WebPagePresenterUnavailableException()
       }
-      let controller = SFSafariViewController(url: url)
-      controller.modalPresentationStyle = .pageSheet
+      let controller = MobileWebShellWebPageController(url: url)
+      controller.modalPresentationStyle = .fullScreen
       presenter.present(controller, animated: true)
     }.runOnQueue(.main)
 
