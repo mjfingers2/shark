@@ -759,6 +759,7 @@ import {
   TestScreenWebPreviewClose
 } from './test-screen/test-screen-params'
 import { UpdaterCheckParams } from './updater/updater-params'
+import { UsageSummaryParams } from './usage/usage-params'
 import {
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
@@ -1698,6 +1699,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'updater.download': null,
   'updater.getStatus': null,
   'updater.install': null,
+  'usage.summary': UsageSummaryParams,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
   'workspaceCleanup.report': null,
   'workspaceCleanup.reportUnsavedEditors': WorkspaceCleanupReportUnsavedEditorsParams,

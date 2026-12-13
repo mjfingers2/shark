@@ -700,7 +700,8 @@
       "updatedAgo": "Updated {{time}} ago",
       "active": "Active",
       "openAccountsHint": "Opens this desktop’s accounts",
-      "emptyTitle": "No usage yet"
+      "emptyTitle": "No usage yet",
+      "otherPlans": "Other plans"
     },
     "activeAgents": {
       "heading": "Active",
@@ -5185,5 +5186,8 @@
       "unreachableBody": "Make sure Shark is running on your computer and this device is on the same network.",
       "retry": "Try again"
     }
+  },
+  "usage": {
+    "resetsIn": "Resets in {{when}}"
   }
 }

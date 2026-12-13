@@ -1,5 +1,5 @@
 import { Gauge, RefreshCw } from 'lucide-react-native'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 import Animated, {
   FadeIn,
@@ -35,9 +35,14 @@ import { HOME_EASE_OUT } from './home-tabs'
 import { selectHomeUsageSections, type HomeUsageCard } from './home-usage-cards'
 import { MobileHomeHostPill, useHomeTabHost } from './MobileHomeHostPill'
 import { MobileHomeTabHeader, MobileHomeTabHeaderButton } from './MobileHomeTabHeader'
+import { MobileUsageProviderSections } from '../../usage/MobileUsageProviderSections'
+import { usageSummaryRead } from '../../usage/mobile-usage-operations'
 import { mobileHomeUsageStyles as styles } from './mobile-home-usage-styles'
 
 const PROVIDER_TITLES: Record<ProviderKey, string> = { claude: 'Claude Code', codex: 'Codex' }
+
+// Why: the cards above already show these two, so the extra sections leave them out.
+const OTHER_PLANS_HIDE = ['claude', 'codex'] as const
 
 /** Usage: agent account quota on one desktop, after the totals across all of them. */
 export function MobileHomeUsageTab(props: {
@@ -56,6 +61,20 @@ export function MobileHomeUsageTab(props: {
   const { client } = useHostClient(host?.id)
   const connected = host != null && props.hostStates[host.id] === 'connected'
   const [refreshingHostId, setRefreshingHostId] = useState<string | null>(null)
+  // Why: pressing refresh should move the other plans' numbers too, not only the cards above.
+  const [refreshToken, setRefreshToken] = useState(0)
+  // Why: reset countdowns only change on the minute, and reading the clock while drawing is impure.
+  const otherPlansNow = useNow(60_000, true)
+  const readOtherPlans = useMemo(
+    () =>
+      client
+        ? () =>
+            usageSummaryRead
+              .request(client, {}, { timeoutMs: 15_000 })
+              .then((response) => usageSummaryRead.interpret(response).providers)
+        : null,
+    [client]
+  )
   const refreshing = host != null && refreshingHostId === host.id
 
   // Why: the host pushes the refreshed usage over accounts.subscribe too, so the reply goes unread.
@@ -70,6 +89,7 @@ export function MobileHomeUsageTab(props: {
       // A failed refresh leaves the streamed usage on screen.
     } finally {
       setRefreshingHostId((current) => (current === host.id ? null : current))
+      setRefreshToken((token) => token + 1)
     }
   }, [client, host, refreshing])
 
@@ -107,13 +127,29 @@ export function MobileHomeUsageTab(props: {
         ) : null}
         {props.stats ? <MobileHomeStats stats={props.stats} first /> : null}
         {host ? (
-          <HostUsage
-            host={host}
-            connected={connected}
-            snapshot={props.accountsByHost[host.id] ?? null}
-            first={!props.stats}
-            onOpenAccounts={props.onOpenAccounts}
-          />
+          <>
+            <HostUsage
+              host={host}
+              connected={connected}
+              snapshot={props.accountsByHost[host.id] ?? null}
+              first={!props.stats}
+              onOpenAccounts={props.onOpenAccounts}
+            />
+            {connected ? (
+              <>
+                <MobileHomeSectionHeading
+                  title={t('home.usage.otherPlans', 'Other plans')}
+                  first={false}
+                />
+                <MobileUsageProviderSections
+                  read={readOtherPlans}
+                  refreshToken={refreshToken}
+                  hide={OTHER_PLANS_HIDE}
+                  now={otherPlansNow}
+                />
+              </>
+            ) : null}
+          </>
         ) : (
           <UsageEmpty
             message={t('home.usage.pairDesktop', 'Pair a desktop to see agent account usage.')}

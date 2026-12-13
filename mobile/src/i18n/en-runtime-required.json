@@ -460,6 +460,9 @@
       "directories_other": "{{count}} directories"
     }
   },
+  "usage": {
+    "resetsIn": "Resets in {{when}}"
+  },
   "worktree": {
     "agentRowDisplay": {
       "days_one": "{{count}}d",
