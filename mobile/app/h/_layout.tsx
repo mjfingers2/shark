@@ -32,7 +32,9 @@ import {
 import { useHostSidebarStyle } from '../../src/storage/host-sidebar-style-preference'
 import {
   HostDetailInsetContext,
-  HostDetailOverlapContext
+  HostDetailOverlapContext,
+  useHostDetailInset,
+  useHostDetailOverlap
 } from '../../src/layout/host-detail-inset'
 import { useDrawerReducedMotion } from '../../src/components/bottom-drawer/bottom-drawer-constants'
 import { HostAreaServingContext } from '../../src/mobile-web-shell/host-gates/host-area-serving'
@@ -86,6 +88,10 @@ export default function HostGroupLayout() {
   const revealSidebar = useCallback(() => setSidebarOpen(true), [])
   const [hostAreaServing, setHostAreaServing] = useState(false)
   const pageOwnsHostArea = usePageOwnsHostArea()
+  // A page served inside someone else's host area draws no card of its own but still sits beside
+  // theirs, so it passes their cover down instead of replacing it with none.
+  const coverAround = useHostDetailInset()
+  const coverAroundWidth = useHostDetailOverlap()
   // One owner: the page only with its init fact; natively all but a host route its page is serving.
   const sidebarDrawnHere =
     Platform.OS === 'web' ? pageOwnsHostArea : !(pathname === `/h/${hostId}` && hostAreaServing)
@@ -245,10 +251,12 @@ export default function HostGroupLayout() {
                   showSidebar && !sidebarOpen && foldSidebarWidth === null ? revealSidebar : null
                 }
               >
-                <HostDetailInsetContext.Provider value={sidebarOverDetail ? detailInset : null}>
+                <HostDetailInsetContext.Provider
+                  value={sidebarOverDetail ? detailInset : coverAround}
+                >
                   {/* The web page draws its own bars and cannot see this card; tell it how far the card covers it. */}
                   <HostDetailOverlapContext.Provider
-                    value={sidebarOverDetail && sidebarShown ? sidebarSlotWidth : 0}
+                    value={sidebarOverDetail && sidebarShown ? sidebarSlotWidth : coverAroundWidth}
                   >
                     <HostStack animation={showSidebar ? 'none' : 'default'} />
                   </HostDetailOverlapContext.Provider>
