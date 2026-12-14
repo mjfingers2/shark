@@ -66,6 +66,7 @@ import {
 import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../shared/single-instance-exit-code'
 import { setAppEnvironment } from '../../shared/app-environment'
 import { ElectronAppEnvironment } from '../host/electron-app-environment'
+import { configureSharkUserDataPath } from './shark-user-data-path'
 import { installMainProcessTreeKillGate } from '../pty/process-retirement/own-chromium-tree-kill-guard'
 import { setSecretStore } from '../../shared/secret-store'
 import { ElectronSecretStore } from '../host/electron-secret-store'
@@ -195,7 +196,12 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   }
   // Register before spawning so CLI/relay-shared tree killing can reach main's gate and breadcrumbs.
   installMainProcessTreeKillGate()
-  configureDevUserDataPath(isDev)
+  // Why: packaged Shark must not share Orca's folder, or its single-instance lock blocks startup.
+  if (isDev) {
+    configureDevUserDataPath(isDev)
+  } else {
+    configureSharkUserDataPath()
+  }
   configureOrcaUserDataPathEnv()
   // #16761: install the lazy environment accessor immediately after userData selection or early resolves can throw/memoize the wrong profile.
   setAppEnvironment(new ElectronAppEnvironment())
